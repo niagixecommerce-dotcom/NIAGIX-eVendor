@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIAGIX: eTrends — Sistem Kajian &amp; Analisis Produk Viral Malaysia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #1e150d;
+      --bg-glow: #4e3412;
+      --surface-dark: #2a2320;
+      --surface-dark-2: #342b27;
+      --surface-dark-3: #1e1815;
+      --surface-cream: #f4eee3;
+      --surface-cream-2: #eae1d3;
+      --border-dark: #433730;
+      --border-cream: #ded3c1;
+      --text-light: #f6efe4;
+      --text-light-muted: #b0a296;
+      --text-dark: #231c18;
+      --text-dark-muted: #6c5e53;
+      --gold: #f5b73b;
+      --gold-bright: #fbc855;
+      --gold-deep: #d48c1a;
+      --terracotta: #d96b38;
+      --terracotta-soft: #fae5db;
+      --sage: #2f7d4d;
+      --sage-light: #7ed096;
+      --sage-soft: #e3f2e7;
+      --font-display: "Oswald", "Impact", "Segoe UI", sans-serif;
+      --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+      --radius: 24px;
+      --shadow-card: 0 18px 40px rgba(8, 5, 2, 0.42), 0 2px 6px rgba(8, 5, 2, 0.25);
+      --shadow-soft: 0 10px 24px rgba(10, 6, 2, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(124, 82, 24, 0.42) 0%, transparent 46%),
+        radial-gradient(circle at 86% 18%, rgba(112, 69, 20, 0.34) 0%, transparent 48%),
+        linear-gradient(160deg, #2d2011 0%, #1d150e 50%, #150f0a 100%);
+      background-attachment: fixed;
+      color: var(--text-light);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .display {
+      font-family: var(--font-display);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(31, 25, 21, 0.92);
+      backdrop-filter: blur(12px);
+      color: var(--text-light);
+      border-bottom: 1px solid rgba(245, 183, 59, 0.16);
+      box-shadow: 0 8px 24px rgba(8, 5, 2, 0.4);
+    }
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--gold-bright), var(--gold-deep));
+      color: #211914;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(245, 183, 59, 0.32);
+      flex-shrink: 0;
+    }
+    .brand-icon svg { stroke: #211914; }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .brand-title strong {
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      line-height: 1;
+    }
+    .badge-etrends {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #211914;
+    }
+    .badge-my {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(244, 238, 227, 0.1);
+      color: #dfd3c3;
+      border: 1px solid rgba(244, 238, 227, 0.14);
+    }
+    .brand-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-light-muted);
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(245, 183, 59, 0.42);
+      background: rgba(245, 183, 59, 0.14);
+      color: var(--gold-bright);
+      transition: 0.15s;
+    }
+    .status-pill.live-trends {
+      border-color: rgba(245, 183, 59, 0.6);
+      background: rgba(245, 183, 59, 0.2);
+      color: #fde6a8;
+    }
+    .status-pill.live-ai {
+      border-color: rgba(126, 208, 150, 0.55);
+      background: rgba(47, 125, 77, 0.3);
+      color: #b7f0c7;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 3px rgba(245, 183, 59, 0.22);
+    }
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-dark);
+      background: var(--surface-dark-2);
+      color: var(--text-light);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-dark:hover { background: #413630; border-color: var(--gold); color: var(--gold-bright); }
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold-deep));
+      color: #211914;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-accent:hover { filter: brightness(1.06); }
+
+    /* Container */
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, #2e2622 0%, #251f1c 100%);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      color: var(--text-light);
+    }
+
+    /* Live Ticker */
+    .ticker-card {
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .ticker-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      padding-right: 14px;
+      border-right: 1px solid var(--border-dark);
+    }
+    .ticker-badge {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #211914;
+    }
+    .ticker-badge.live {
+      background: var(--sage-light);
+      color: #162b1d;
+    }
+    .ticker-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex: 1;
+      padding-bottom: 2px;
+    }
+    .trend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #483b34;
+      background: #342b26;
+      color: var(--text-light);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .trend-chip:hover {
+      border-color: var(--gold);
+      background: rgba(245, 183, 59, 0.16);
+      color: var(--gold-bright);
+    }
+    .trend-chip span.vol {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #211914;
+      background: var(--gold);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* Criteria Panel */
+    .panel {
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .panel::before {
+      content: "✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦";
+      position: absolute;
+      top: 10px;
+      right: 24px;
+      font-size: 10px;
+      letter-spacing: 6px;
+      color: rgba(245, 183, 59, 0.25);
+      pointer-events: none;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-dark);
+    }
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--gold);
+      color: #211914;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(245, 183, 59, 0.28);
+    }
+    .panel-title-wrap h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .panel-title-wrap p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-light-muted);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .presets-label {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+    .preset-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #4a3d35;
+      background: #352c27;
+      color: #e6dacb;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .preset-btn:hover {
+      border-color: var(--gold);
+      background: var(--gold);
+      color: #211914;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .span-2 { grid-column: span 2; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #d6c8b8;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid #4a3d35;
+      background: #1f1916;
+      color: var(--text-light);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      transition: 0.15s;
+    }
+    .input::placeholder { color: #7e7065; }
+    .input:focus, .select:focus {
+      border-color: var(--gold);
+      background: #251e1a;
+      box-shadow: 0 0 0 3px rgba(245, 183, 59, 0.18);
+    }
+
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .budget-btn {
+      padding: 9px 10px;
+      border-radius: 13px;
+      border: 1px solid #473a32;
+      background: #211b18;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .budget-btn:hover { border-color: rgba(245, 183, 59, 0.55); }
+    .budget-btn.active {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, rgba(245, 183, 59, 0.24), rgba(212, 140, 26, 0.12));
+      box-shadow: inset 0 0 0 1px var(--gold);
+    }
+    .budget-btn .b-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-light);
+    }
+    .budget-btn.active .b-val { color: var(--gold-bright); }
+    .budget-btn .b-desc {
+      font-size: 10.5px;
+      color: var(--text-light-muted);
+      margin-top: 2px;
+    }
+
+    .criteria-footer {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: #1f1916;
+      border: 1px solid #3f332c;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .platform-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .platform-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #473a32;
+      background: #2a2320;
+      color: #9e8f82;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .platform-btn.active.google { background: var(--gold); border-color: var(--gold); color: #211914; }
+    .platform-btn.active.tiktok { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
+    .platform-btn.active.shopee { background: #e89228; border-color: #e89228; color: #211914; }
+    .platform-btn.active.web { background: var(--surface-cream); border-color: var(--surface-cream); color: #211914; }
+
+    .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .margin-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d6c8b8;
+    }
+    .margin-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245, 183, 59, 0.18);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 183, 59, 0.45);
+    }
+    .btn-ghost {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid #4c3f37;
+      background: #2e2622;
+      color: #d6c8b8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-ghost:hover { background: #3d322d; color: #fff; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #fbc855 0%, #f5b73b 55%, #de9322 100%);
+      color: #211914;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(245, 183, 59, 0.34);
+      transition: 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; transform: none; }
+
+    /* Notice Banner */
+    .notice-bar {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(245, 183, 59, 0.14);
+      border: 1px solid rgba(245, 183, 59, 0.4);
+      color: #fde6a8;
+      font-size: 12.5px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+    .notice-bar.show { display: flex; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      padding: 19px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--gold);
+      color: #211914;
+      font-size: 19px;
+      box-shadow: 0 5px 14px rgba(245, 183, 59, 0.25);
+    }
+    .kpi-badge {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(244, 238, 227, 0.1);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 183, 59, 0.26);
+    }
+    .kpi-label {
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-light-muted);
+    }
+    .kpi-val {
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--gold-bright);
+      line-height: 1.1;
+    }
+    .kpi-sub {
+      margin-top: 5px;
+      font-size: 12px;
+      color: #cdc0b3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Charts Row */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 16px;
+    }
+    .chart-card {
+      padding: 20px 22px;
+    }
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .chart-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .chart-head p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-light-muted);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #d6c8b8;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface-cream);
+      color: var(--text-dark);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      border: 1px solid var(--gold);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transition: opacity 0.12s;
+      z-index: 10;
+      max-width: 235px;
+      line-height: 1.45;
+    }
+    .chart-tooltip.visible { opacity: 1; }
+
+    /* Results Toolbar */
+    .results-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .results-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .results-head p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-light-muted);
+    }
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .view-switch {
+      display: inline-flex;
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .view-btn {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-light-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: var(--gold);
+      color: #211914;
+    }
+
+    /* SIGNATURE SPLIT PRODUCT CARDS (Dark Espresso Top + Warm Cream Paper Bottom) */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .product-card {
+      padding: 0;
+      overflow: hidden;
+      background: var(--surface-cream);
+      color: var(--text-dark);
+      border: 1px solid rgba(245, 183, 59, 0.24);
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+    }
+    .product-card:hover {
+      border-color: var(--gold);
+      box-shadow: 0 22px 46px rgba(5, 3, 1, 0.55);
+      transform: translateY(-3px);
+    }
+    .p-hero-dark {
+      background: linear-gradient(165deg, #322925 0%, #231d1a 100%);
+      color: var(--text-light);
+      padding: 18px 19px 17px;
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+    }
+    .p-cream-body {
+      padding: 16px 19px 18px;
+      background: var(--surface-cream);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .p-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .p-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .pill-meletup { background: var(--terracotta); color: #fff; }
+    .pill-naik { background: var(--gold); color: #211914; }
+    .pill-blue { background: #3b6f6a; color: #e8faf7; }
+    .pill-stabil { background: var(--sage); color: #fff; }
+    .pill-cat { background: rgba(244, 238, 227, 0.13); color: #e8dccb; border: 1px solid rgba(244, 238, 227, 0.18); }
+    .pill-ai { background: var(--sage-light); color: #142a1b; }
+
+    .p-score-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--gold-bright), var(--gold-deep));
+      color: #211914;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 5px 14px rgba(245, 183, 59, 0.34);
+    }
+    .p-score-circle strong {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .p-score-circle span {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+    .p-growth {
+      margin-top: 8px;
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+    .p-title {
+      margin: 11px 0 4px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      color: #faf4ea;
+      cursor: pointer;
+    }
+    .p-title:hover { color: var(--gold-bright); }
+    .p-sub {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.48;
+      color: #bfb2a6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .match-box {
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: var(--surface-cream-2);
+      border: 1px solid var(--border-cream);
+    }
+    .match-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .progress-track {
+      margin-top: 6px;
+      height: 7px;
+      border-radius: 999px;
+      background: #d8ccb9;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--terracotta), var(--gold));
+    }
+    .reasons {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .reason-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #4f4238;
+      background: #faf6ee;
+      border: 1px solid #dfd3c0;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .mini-signals {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mini-sig {
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 11px;
+      background: #fbf8f1;
+      border: 1px solid #e2d8c7;
+    }
+    .mini-sig .ms-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
+    .mini-sig .ms-val { font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: var(--text-dark); margin-top: 2px; }
+
+    .fin-box {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-radius: 13px;
+      border: 1px solid #dfb96c;
+      background: linear-gradient(180deg, #fcf4e0 0%, #f6e7c2 100%);
+      padding: 9px 4px;
+      text-align: center;
+    }
+    .fin-col { padding: 0 4px; }
+    .fin-col + .fin-col { border-left: 1px solid #e4c681; }
+    .fin-lbl { font-size: 10px; color: #6e5a3b; font-weight: 700; }
+    .fin-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 800; color: var(--text-dark); margin-top: 2px; }
+
+    .p-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #dfd4c3;
+    }
+    .p-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 10px;
+      color: var(--text-dark-muted);
+    }
+    .comp-rendah { background: #d9efe6; color: #1d5d46; border: 1px solid #a9d9c6; }
+    .comp-sederhana { background: #f9e8c1; color: #8c5a0d; border: 1px solid #ebd08c; }
+    .comp-tinggi { background: #f9dfd5; color: #9c3818; border: 1px solid #edb9a6; }
+
+    .p-actions {
+      display: flex;
+      gap: 7px;
+    }
+    .btn-inspect {
+      flex: 1;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #27201c;
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-inspect:hover { background: var(--gold); color: #211914; }
+    .btn-sub {
+      padding: 8px 11px;
+      border-radius: 999px;
+      border: 1px solid #d5c8b4;
+      background: #faf6ee;
+      color: #4d4036;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-sub:hover { border-color: var(--gold-deep); color: #211914; background: #fae8be; }
+    .btn-sub.compared { border-color: var(--gold-deep); background: var(--gold); color: #211914; }
+
+    /* Table View (Editorial Cream Table) */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-cream);
+      color: var(--text-dark);
+      border-radius: var(--radius);
+    }
+    table.data-table {
+      width: 100%;
+      min-width: 860px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+      color: var(--text-dark);
+    }
+    table.data-table th {
+      background: #2a2320;
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 14px;
+      border-bottom: 2px solid var(--gold);
+    }
+    table.data-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #e2d7c5;
+      vertical-align: middle;
+    }
+    table.data-table tr:hover td { background: #ece3d4; }
+
+    /* Modals (Dark Espresso Header + Warm Cream Paper Body) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(14, 9, 5, 0.76);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      background: var(--surface-cream);
+      color: var(--text-dark);
+      border: 1px solid rgba(245, 183, 59, 0.35);
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal-box.sm { max-width: 600px; }
+    .modal-header {
+      background: linear-gradient(165deg, #322925 0%, #221c19 100%);
+      color: var(--text-light);
+      padding: 19px 24px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .modal-header h2 {
+      margin: 6px 0 2px;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .modal-header p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-light-muted);
+    }
+    .modal-close {
+      background: var(--gold);
+      border: none;
+      color: #211914;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { filter: brightness(1.08); }
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .modal-body .input {
+      background: #fffdf9;
+      color: var(--text-dark);
+      border-color: #d6c8b2;
+    }
+    .detail-top-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 16px;
+    }
+    .calc-box {
+      background: linear-gradient(180deg, #fcf4e0 0%, #f5e6c3 100%);
+      border: 1px solid #dfb96c;
+      border-radius: 18px;
+      padding: 15px;
+      color: var(--text-dark);
+    }
+    .calc-box h4 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #7c4d0e;
+      letter-spacing: 0.05em;
+    }
+    .calc-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .calc-result {
+      margin-top: 10px;
+      background: #27201c;
+      color: var(--text-light);
+      border: 1px solid var(--gold);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 12px;
+    }
+    .calc-result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .calc-result-row + .calc-result-row {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid #3f342e;
+    }
+
+    .signals-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .sig-card {
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 12px;
+      background: #fbf7ef;
+      border: 1px solid #dfd3c0;
+      color: var(--text-dark);
+    }
+    .sig-card h5 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sig-card p {
+      margin: 7px 0;
+      color: #54463c;
+      line-height: 1.5;
+    }
+    .kw-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .kw-tag {
+      background: #f0e6d5;
+      color: #3a2f27;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #dccdb6;
+    }
+
+    .playbook-card {
+      border: 1px solid #dfd3c0;
+      border-radius: 16px;
+      padding: 14px;
+      background: #fbf7ef;
+      color: var(--text-dark);
+      font-size: 12.5px;
+    }
+    .playbook-card.warn {
+      background: #fae8dc;
+      border-color: #e4b498;
+    }
+    .playbook-card h5 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #231c18;
+    }
+    .playbook-card p {
+      margin: 0;
+      color: #54463c;
+      line-height: 1.55;
+    }
+
+    .modal-footer {
+      padding: 14px 24px;
+      background: var(--surface-cream-2);
+      border-top: 1px solid var(--border-cream);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .modal-footer .btn-ghost {
+      background: #fffdf9;
+      color: var(--text-dark);
+      border-color: #d5c7b2;
+    }
+
+    /* Signature Warm Cream Bottom Pill Footer */
+    footer {
+      text-align: center;
+      padding: 16px 22px;
+      margin-top: 8px;
+      margin-bottom: 18px;
+      border-radius: 20px;
+      background: var(--surface-cream);
+      color: var(--text-dark-muted);
+      font-size: 12px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(245, 183, 59, 0.3);
+    }
+    footer strong {
+      font-family: var(--font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+    footer code {
+      background: #e7dcc9;
+      color: #231c18;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .charts-grid, .detail-top-grid { grid-template-columns: 1fr; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 780px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: span 1; }
+      .budget-grid { grid-template-columns: repeat(2, 1fr); }
+      .product-grid, .signals-2x2, .kpi-grid { grid-template-columns: 1fr; }
+      .ticker-head { border-right: none; padding-right: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <strong>NIAGIX</strong>
+            <span class="badge-etrends">eTrends</span>
+            <span class="badge-my">🇲🇾 Pasaran Malaysia</span>
+          </div>
+          <p class="brand-sub">Risikan Produk Viral Google Trends, TikTok &amp; Shopee untuk Vendor (Terus Buka Tanpa Localhost)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="modePill" class="status-pill" title="Klik untuk tetapan sumber data &amp; API">
+          <span class="pulse-dot"></span>
+          <span id="modePillText">Mod Hibrid (Dataset Pasaran MY)</span>
+        </button>
+        <button type="button" id="btnCompareOpen" class="btn-accent" style="display:none;">
+          Banding (<span id="compareCount">0</span>/3)
+        </button>
+        <button type="button" id="btnApiOpen" class="btn-dark">
+          ⚙ Sumber Data &amp; API
+        </button>
+        <button type="button" id="btnExportCsv" class="btn-dark">
+          ⬇ Eksport CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LIVE GOOGLE TRENDS TICKER -->
+    <section class="card ticker-card">
+      <div class="ticker-head">
+        <span id="tickerBadge" class="ticker-badge">ISYARAT CARIAN MY</span>
+        <span style="font-size:12px;color:#b0a296;">Klik topik untuk analisis pantas:</span>
+      </div>
+      <div id="tickerList" class="ticker-list"></div>
+    </section>
+
+    <!-- BUSINESS CRITERIA PANEL -->
+    <section class="card panel">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <div class="icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Kriteria Perniagaan Vendor</h2>
+            <p>Masukkan profil bisnes anda — sistem akan mengimbas &amp; memadankan produk paling viral di pasaran Malaysia</p>
+          </div>
+        </div>
+
+        <div class="presets">
+          <span class="presets-label">Preset Pantas:</span>
+          <button type="button" class="preset-btn" data-preset="dropship">Dropship &lt; RM500</button>
+          <button type="button" class="preset-btn" data-preset="blueocean">Blue Ocean Margin 55%+</button>
+          <button type="button" class="preset-btn" data-preset="oem">OEM Skincare &amp; Wellness</button>
+        </div>
+      </div>
+
+      <form id="criteriaForm">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="fKeyword">Kata Kunci / Produk Ingin Dikaji (Pilihan)</label>
+            <input id="fKeyword" class="input" type="text" placeholder="Cth: matcha, skincare, kipas turbo, tudung, kopi, kucing..." />
+          </div>
+
+          <div class="field">
+            <label for="fCategory">Kategori / Niche Pasaran</label>
+            <select id="fCategory" class="select">
+              <option value="semua">Semua Kategori Pasaran</option>
+              <option value="makanan">Makanan &amp; Minuman (F&amp;B)</option>
+              <option value="kecantikan">Kecantikan &amp; Skincare</option>
+              <option value="gajet">Gajet &amp; Aksesori</option>
+              <option value="fesyen">Fesyen &amp; Muslimah</option>
+              <option value="rumah">Rumah &amp; Dapur</option>
+              <option value="kesihatan">Kesihatan &amp; Wellness</option>
+              <option value="bayi">Ibu &amp; Bayi</option>
+              <option value="haiwan">Haiwan Peliharaan</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fModel">Model Perniagaan</label>
+            <select id="fModel" class="select">
+              <option value="borong">Reseller / Borong</option>
+              <option value="dropship">Dropship / Affiliate</option>
+              <option value="oem">Jenama Sendiri (OEM)</option>
+              <option value="preorder">Pre-Order / Katalog</option>
+            </select>
+          </div>
+
+          <div class="field span-2">
+            <label>Bajet / Modal Permulaan (RM)</label>
+            <div class="budget-grid" id="budgetGroup">
+              <button type="button" class="budget-btn" data-budget="mikro">
+                <div class="b-val">&lt; RM 500</div>
+                <div class="b-desc">Mikro / Dropship</div>
+              </button>
+              <button type="button" class="budget-btn active" data-budget="permulaan">
+                <div class="b-val">RM 500 – 2K</div>
+                <div class="b-desc">Stok Permulaan</div>
+              </button>
+              <button type="button" class="budget-btn" data-budget="sederhana">
+                <div class="b-val">RM 2K – 10K</div>
+                <div class="b-desc">Borong / Skala</div>
+              </button>
+              <button type="button" class="budget-btn" data-budget="besar">
+                <div class="b-val">&gt; RM 10K</div>
+                <div class="b-desc">OEM / Import</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fCompetition">Tahap Persaingan Diingini</label>
+            <select id="fCompetition" class="select">
+              <option value="semua">Semua Tahap Persaingan</option>
+              <option value="Rendah">Rendah (Peluang Blue Ocean)</option>
+              <option value="Sederhana">Sederhana (Seimbang)</option>
+              <option value="Tinggi">Tinggi (Permintaan Massif)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fAudience">Target Pelanggan</label>
+            <select id="fAudience" class="select">
+              <option value="semua">Semua Segmen Pelanggan</option>
+              <option value="genz">Gen Z &amp; Pelajar (18–25)</option>
+              <option value="milenial">Pekerja Muda / Milenial (26–38)</option>
+              <option value="keluarga">Keluarga &amp; Ibu Bapa</option>
+              <option value="b2b">Korporat / Hadiah / B2B</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="criteria-footer">
+          <div class="platform-group" id="platformGroup">
+            <span style="font-size:12px;font-weight:700;color:#d6c8b8;">Sumber Analisis:</span>
+            <button type="button" class="platform-btn active google" data-platform="google">📈 Google Trends</button>
+            <button type="button" class="platform-btn active tiktok" data-platform="tiktok">🎬 TikTok Shop</button>
+            <button type="button" class="platform-btn active shopee" data-platform="shopee">🛍 Shopee MY</button>
+            <button type="button" class="platform-btn active web" data-platform="web">🌐 Web / Viral</button>
+          </div>
+
+          <div class="footer-right">
+            <div class="margin-slider-wrap">
+              <span>Sasaran Margin:</span>
+              <input id="fMargin" type="range" min="15" max="70" step="5" value="35" style="width:96px;accent-color:#f5b73b;" />
+              <span id="marginLabel" class="margin-pill">35%+</span>
+            </div>
+            <button type="button" id="btnReset" class="btn-ghost">↻ Set Semula</button>
+            <button type="submit" id="btnAnalyze" class="btn-primary">✨ Analisis Produk Viral</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- NOTICE BAR -->
+    <div id="noticeBar" class="notice-bar"></div>
+
+    <!-- KPI CARDS -->
+    <section id="kpiGrid" class="kpi-grid"></section>
+
+    <!-- CHARTS ROW -->
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>Graf Lonjakan Trend 30 Hari (Rentas Platform)</h3>
+            <p>Perbandingan indeks minat Google Trends MY, TikTok Viral &amp; permintaan Shopee MY</p>
+          </div>
+          <select id="chartProductSelect" class="select" style="width:auto;max-width:255px;padding:7px 10px;font-size:12px;"></select>
+        </div>
+        <div id="trendLegend" class="legend-row"></div>
+        <div class="svg-wrap">
+          <svg id="trendSvg" viewBox="0 0 640 245" style="width:100%;height:auto;display:block;"></svg>
+          <div id="trendTooltip" class="chart-tooltip"></div>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>Matriks Peluang Pasaran (Margin vs Skor Viral)</h3>
+            <p>Kanan-atas = margin &amp; trend tertinggi. Klik titik untuk lihat detail produk.</p>
+          </div>
+        </div>
+        <div class="legend-row" style="font-size:11px;">
+          <span class="legend-item" style="color:#7ed096;"><span class="dot" style="background:#7ed096;"></span>Persaingan Rendah</span>
+          <span class="legend-item" style="color:#fbc855;"><span class="dot" style="background:#f5b73b;"></span>Sederhana</span>
+          <span class="legend-item" style="color:#f08a5d;"><span class="dot" style="background:#d96b38;"></span>Tinggi</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="scatterSvg" viewBox="0 0 460 245" style="width:100%;height:auto;display:block;"></svg>
+          <div id="scatterTooltip" class="chart-tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS SECTION -->
+    <section>
+      <div class="results-head">
+        <div>
+          <h2 id="resultsHeading">Hasil Analisis Produk Viral Malaysia</h2>
+          <p>Disusun mengikut kesesuaian kriteria perniagaan, skor lonjakan platform &amp; potensi keuntungan</p>
+        </div>
+        <div class="toolbar-right">
+          <select id="sortSelect" class="select" style="width:auto;padding:8px 14px;font-size:12px;border-radius:999px;">
+            <option value="matchScore">Susun: Padanan Terbaik</option>
+            <option value="trendScore">Susun: Skor Viral Tertinggi</option>
+            <option value="growth30d">Susun: Lonjakan 30H Terpantas</option>
+            <option value="marginPct">Susun: Margin Untung Tertinggi</option>
+            <option value="competition">Susun: Persaingan Terendah</option>
+          </select>
+          <div class="view-switch">
+            <button type="button" id="viewGridBtn" class="view-btn active">Kad</button>
+            <button type="button" id="viewTableBtn" class="view-btn">Jadual</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultsContainer" style="margin-top:14px;"></div>
+    </section>
+
+    <footer>
+      <strong>NIAGIX: eTrends — Enjin Kajian Produk Viral untuk Vendor Malaysia</strong>
+      <p style="margin:6px 0 0;">Analisis gabungan Google Trends MY, TikTok Shop, Shopee MY &amp; Sentimen Web. Boleh dibuka terus melalui fail <code>index.html</code> tanpa localhost.</p>
+    </footer>
+  </main>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div id="dBadges" class="p-badges"></div>
+          <h2 id="dTitle"></h2>
+          <p id="dSub"></p>
+        </div>
+        <button type="button" class="modal-close" data-close="detailModal">✕</button>
+      </div>
+      <div id="detailBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- COMPARE MODAL -->
+  <div id="compareModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 style="margin:0;">Perbandingan Produk Pilihan</h2>
+          <p>Banding skor viral, margin, modal &amp; tahap persaingan sebelum membuat keputusan stok</p>
+        </div>
+        <button type="button" class="modal-close" data-close="compareModal">✕</button>
+      </div>
+      <div id="compareBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- API SETTINGS MODAL -->
+  <div id="apiModal" class="modal-backdrop">
+    <div class="modal-box sm">
+      <div class="modal-header">
+        <div>
+          <h2 style="margin:0;">Tetapan Sumber Data Hibrid (Live API + Demo)</h2>
+          <p>Sambungkan enjin carian langsung atau gunakan dataset pasaran MY terbina dalam</p>
+        </div>
+        <button type="button" class="modal-close" data-close="apiModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="playbook-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <h5>1. Google Trends Malaysia Live RSS (Percuma)</h5>
+              <p>Tarik senarai carian hangat masa nyata di Malaysia apabila sambungan internet tersedia.</p>
+            </div>
+            <input id="apiLiveGoogle" type="checkbox" checked style="width:18px;height:18px;accent-color:#d48c1a;cursor:pointer;" />
+          </div>
+        </div>
+
+        <div class="playbook-card" style="background:#fcf4e0;border-color:#dfb96c;">
+          <h5>2. Gemini API Key (Live Web + TikTok + Shopee AI Research)</h5>
+          <p style="margin-bottom:8px;">Bila dimasukkan, sistem memanggil <strong>Gemini 2.5 Flash + Google Search Grounding</strong> terus dari pelayar untuk mengimbas produk viral terkini di Malaysia mengikut kriteria anda.</p>
+          <input id="apiGeminiKey" class="input mono" type="password" placeholder="AIzaSy... (Pilihan — kosongkan untuk Mod Demo)" style="font-size:12px;" />
+        </div>
+
+        <div style="font-size:11.5px;color:#54463c;background:#eae1d3;padding:10px 13px;border-radius:12px;border:1px solid #d9ccb8;">
+          🔒 Kunci API hanya disimpan di dalam pelayar tempatan anda (<code>localStorage</code>) dan dihantar terus ke API rasmi apabila anda klik <strong>Analisis Produk Viral</strong>.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" data-close="apiModal">Batal</button>
+        <button type="button" id="btnSaveApi" class="btn-primary">Simpan &amp; Jalankan Analisis</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function buildHistory(gS, gE, tS, tE, sS, sE, power) {
+        var labels = ["H-30","H-27","H-24","H-21","H-18","H-15","H-12","H-9","H-6","H-3","Semalam","Hari Ini"];
+        var p = power || 1.25;
+        return labels.map(function (label, idx) {
+          var t = idx / (labels.length - 1);
+          var w = Math.pow(t, p);
+          var wave = idx % 2 === 0 ? 2 : -1;
+          var clamp = function (v) { return Math.min(100, Math.max(8, Math.round(v))); };
+          return {
+            label: label,
+            google: clamp(gS + (gE - gS) * w + wave),
+            tiktok: clamp(tS + (tE - tS) * w - wave),
+            shopee: clamp(sS + (sE - sS) * w + (idx % 3 === 0 ? 1 : -1))
+          };
+        });
+      }
+
+      var FALLBACK_TRENDS = [
+        { title: "Matcha Ceremonial Uji", traffic: "50K+ carian", newsTitle: "Trend minuman matcha artisan meledak di kafe & TikTok Malaysia", isLive: false },
+        { title: "Kipas Mini Turbo 100 Speed", traffic: "20K+ carian", newsTitle: "Cuaca panas dorong permintaan kipas tangan berkuasa tinggi di Shopee MY", isLive: false },
+        { title: "Coklat Kunafa Pistachio", traffic: "100K+ carian", newsTitle: "Pencuci mulut coklat Dubai terus kekal trending di TikTok Shop MY", isLive: false },
+        { title: "Serum Tranexamic Acid", traffic: "20K+ carian", newsTitle: "Pencarian bahan pencerah parut jerawat meningkat mendadak di Malaysia", isLive: false },
+        { title: "Tumbler Insulated 40oz", traffic: "10K+ carian", newsTitle: "Botol air tahan sejuk 24 jam menjadi aksesori gaya hidup pekerja muda", isLive: false },
+        { title: "Telekung Travel Ultralight", traffic: "20K+ carian", newsTitle: "Permintaan telekung kompak kalis air meningkat sepanjang musim cuti", isLive: false },
+        { title: "Pengecas GaN 65W", traffic: "10K+ carian", newsTitle: "Pengguna telefon pintar & laptop beralih ke pengecas pantas pelbagai port", isLive: false },
+        { title: "Pasir Kucing Tofu", traffic: "10K+ carian", newsTitle: "Pemilik kucing bandar memilih pasir mesra alam tanpa habuk", isLive: false }
+      ];
+
+      var CURATED_PRODUCTS = [
+        {
+          id: "my-matcha-kit",
+          name: "Set Whisk Matcha Ceremonial Uji (Chasen + Mangkuk)",
+          subtitle: "Kit penyediaan matcha ala kafe rumah dengan serbuk Uji gred ceremonial",
+          category: "makanan", categoryLabel: "Makanan & Minuman", status: "Meletup", sourceType: "curated",
+          sellingPriceRM: 89, costPriceRM: 34, minCapitalRM: 800, estimatedMonthlyDemand: 9400, growth30dPct: 315,
+          competition: "Sederhana", suitableModels: ["borong","oem","dropship"], targetAudiences: ["genz","milenial"],
+          signals: {
+            googleScore: 93, googleKeywords: ["ceremonial matcha malaysia","matcha whisk set shopee","serbuk matcha uji halal"], googleGrowthText: "+315% carian Malaysia dalam 30 hari",
+            tiktokScore: 97, tiktokHashtags: ["#MatchaTokMY","#MatchaLatteRumah","#RacunTikTokMY"], tiktokMonthlyViews: "18.6M tontonan", tiktokContentAngle: "Video ASMR bancuh iced strawberry matcha latte dalam 20 saat",
+            shopeeScore: 89, shopeeMonthlySales: "6,800+ set/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 112,
+            webScore: 88, webBuzzSummary: "Trend gaya hidup 'home cafe' & minuman kurang gula melonjakkan carian matcha berkualiti di Malaysia."
+          },
+          trendHistory: buildHistory(31,93,28,97,36,89,1.45),
+          whyViral: "Gelombang video ASMR 'home cafe' Gen Z & pekerja muda di TikTok MY menjadikan set matcha sebagai hadiah dan keperluan harian berbanding beli kopi RM18 setiap hari.",
+          marketingAngle: "Jual sebagai 'Starter Kit Jimat Kafe' — tunjuk perbandingan kos 1 cawan RM2.50 buat sendiri vs RM16 di kafe. Gabungkan live TikTok demo bancuhan.",
+          supplierTip: "Sumber mangkuk seramik & chasen buluh dari 1688 (MOQ 30 set ~RM22/set) dan padankan dengan serbuk matcha pembekal Halal tempatan untuk repeat order bulanan.",
+          riskWarning: "Chasen buluh mudah rosak semasa pos jika pembungkusan nipis; wajib guna kotak keras & bubble wrap.",
+          tags: ["matcha","kafe","minuman","viral","hadiah"]
+        },
+        {
+          id: "my-turbo-fan",
+          name: "Kipas Mini Turbo Handheld 100-Kelajuan (Paparan LED)",
+          subtitle: "Kipas mudah alih berkuasa angin jet dengan bateri tahan 12 jam & pengecas USB-C",
+          category: "gajet", categoryLabel: "Gajet & Aksesori", status: "Meletup", sourceType: "curated",
+          sellingPriceRM: 59, costPriceRM: 23.5, minCapitalRM: 500, estimatedMonthlyDemand: 18500, growth30dPct: 280,
+          competition: "Tinggi", suitableModels: ["dropship","borong","oem"], targetAudiences: ["genz","milenial","keluarga"],
+          signals: {
+            googleScore: 88, googleKeywords: ["kipas mini turbo viral","handheld fan 100 speed","kipas tangan kuat shopee"], googleGrowthText: "+280% lonjakan carian musim cuaca panas MY",
+            tiktokScore: 96, tiktokHashtags: ["#KipasTurbo","#CuacaPanasMY","#TikTokShopMY"], tiktokMonthlyViews: "24.2M tontonan", tiktokContentAngle: "Ujian tiup tisu / rambut di tempat panas & perbandingan dB bunyi",
+            shopeeScore: 95, shopeeMonthlySales: "14,200+ unit/bln", shopeeAvgRating: 4.8, shopeeActiveSellers: 340,
+            webScore: 82, webBuzzSummary: "Liputan cuaca panas melampau di Malaysia mencetuskan pembelian impulsif di Shopee & TikTok Shop."
+          },
+          trendHistory: buildHistory(38,88,34,96,45,95,1.3),
+          whyViral: "Cuaca panas & lembap Malaysia serta aktiviti konsert/acara luar menjadikan kipas berkuasa turbo dengan skrin bateri keperluan harian wajib.",
+          marketingAngle: "Tunjuk demo angin kuat di luar bangunan jam 1 tengah hari. Tawarkan bundle 2 unit ('Pasangan / Keluarga') untuk naikkan AOV.",
+          supplierTip: "Elakkan model bateri murah 1200mAh; pilih pembekal dengan bateri 3600mAh–5000mAh dan jaminan tukar 30 hari.",
+          riskWarning: "Persaingan harga sengit di Shopee — bezakan dengan warna pastel eksklusif, tali lanyard percuma & jaminan tempatan.",
+          tags: ["kipas","gajet","panas","usb-c","travel"]
+        },
+        {
+          id: "my-tranexamic-serum",
+          name: "Serum Pencerah Tranexamic Acid 5% + Niacinamide",
+          subtitle: "Formula sasaran parut jerawat gelap (PIH) & tona kulit kusam sesuai iklim tropika",
+          category: "kecantikan", categoryLabel: "Kecantikan & Skincare", status: "Naik Pantas", sourceType: "curated",
+          sellingPriceRM: 49, costPriceRM: 15, minCapitalRM: 1500, estimatedMonthlyDemand: 12800, growth30dPct: 235,
+          competition: "Sederhana", suitableModels: ["oem","borong","dropship"], targetAudiences: ["genz","milenial"],
+          signals: {
+            googleScore: 91, googleKeywords: ["serum tranexamic acid malaysia","hilangkan parut jerawat hitam","skincare lulus kkm viral"], googleGrowthText: "+235% carian bahan aktif dermatologi MY",
+            tiktokScore: 92, tiktokHashtags: ["#SkincareMY","#TranexamicAcid","#ParutJerawat"], tiktokMonthlyViews: "15.1M tontonan", tiktokContentAngle: "Ulasan jujur 14 hari + penjelasan ringkas bahan aktif oleh mikro-influencer",
+            shopeeScore: 90, shopeeMonthlySales: "9,100+ botol/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 148,
+            webScore: 84, webBuzzSummary: "Pengguna skincare Malaysia semakin celik bahan, beralih daripada krim timbang ke serum berdaftar KKM."
+          },
+          trendHistory: buildHistory(42,91,40,92,46,90,1.2),
+          whyViral: "Kesedaran pengguna terhadap bahan aktif terbukti secara klinikal serta kadar pembelian semula tinggi setiap 4-6 minggu.",
+          marketingAngle: "Pamerkan nombor NOT KKM dengan jelas, tekstur ringan cepat meresap, dan guna testimoni video pencahayaan semula jadi.",
+          supplierTip: "Jika OEM jenama sendiri, pilih kilang GMP tempatan di Selangor/Pulau Pinang (MOQ bermula 300–500 botol dengan pendaftaran KKM).",
+          riskWarning: "Wajib ada nombor notifikasi NPRA/KKM sah; elakkan dakwaan perubatan melampau dalam iklan TikTok.",
+          tags: ["skincare","serum","kkm","parut","kecantikan"]
+        },
+        {
+          id: "my-kunafa-pistachio",
+          name: "Coklat Kunafa Pistachio Rangup (Pek Premium & Mini Bites)",
+          subtitle: "Coklat susu Belgium berinti kataifi rangup & pes pistachio asli versi mampu milik",
+          category: "makanan", categoryLabel: "Makanan & Minuman", status: "Meletup", sourceType: "curated",
+          sellingPriceRM: 35, costPriceRM: 14.5, minCapitalRM: 450, estimatedMonthlyDemand: 21000, growth30dPct: 265,
+          competition: "Tinggi", suitableModels: ["preorder","borong","dropship"], targetAudiences: ["genz","milenial","keluarga"],
+          signals: {
+            googleScore: 90, googleKeywords: ["coklat kunafa pistachio viral","dubai chocolate malaysia halal","kunafa coklat sedap shopee"], googleGrowthText: "+265% carian resipi & pembelian online MY",
+            tiktokScore: 98, tiktokHashtags: ["#CoklatKunafa","#DubaiChocolateMY","#FoodieMY"], tiktokMonthlyViews: "32.5M tontonan", tiktokContentAngle: "Close-up patahkan coklat dengar bunyi rangup kataifi & inti meleleh",
+            shopeeScore: 92, shopeeMonthlySales: "15,600+ pek/bln", shopeeAvgRating: 4.8, shopeeActiveSellers: 280,
+            webScore: 91, webBuzzSummary: "Fenomena coklat Dubai berkembang ke format mini jar & pek bajet RM15–RM35 yang mudah dibeli pelajar."
+          },
+          trendHistory: buildHistory(48,90,52,98,44,92,1.15),
+          whyViral: "Visual inti hijau pistachio pekat dan bunyi rangup sangat memukau di skrin TikTok; pek saiz mini menyelesaikan isu harga asal yang mahal.",
+          marketingAngle: "Tawarkan pek percubaan 'Mini Bites' + pek hadiah 3 perisa (Pistachio, Biscoff, Hazelnut) dan fokus live selling jam 8–11 malam.",
+          supplierTip: "Sertai sebagai ejen/borong pengeluar Muslim tempatan yang ada sijil Halal/MeSTI dan pek insulasi ais untuk pos luar Lembah Klang.",
+          riskWarning: "Risiko coklat cair semasa penghantaran — wajib tambah pek insulasi aluminium dan elak pos hari Jumaat/Sabtu.",
+          tags: ["coklat","kunafa","pistachio","makanan","viral"]
+        },
+        {
+          id: "my-ems-neck-massager",
+          name: "Alat Urut Leher & Bahu Pintar EMS + Haba Inframerah",
+          subtitle: "Melegakan lenguh leher pekerja pejabat & pemandu dalam 15 minit tanpa wayar",
+          category: "kesihatan", categoryLabel: "Kesihatan & Wellness", status: "Blue Ocean", sourceType: "curated",
+          sellingPriceRM: 98, costPriceRM: 32, minCapitalRM: 750, estimatedMonthlyDemand: 5800, growth30dPct: 245,
+          competition: "Rendah", suitableModels: ["dropship","borong","oem"], targetAudiences: ["milenial","keluarga","b2b"],
+          signals: {
+            googleScore: 81, googleKeywords: ["alat urut leher viral","ems neck massager malaysia","hadiah untuk mak ayah lenguh"], googleGrowthText: "+245% peningkatan carian segmen kesihatan rumah",
+            tiktokScore: 87, tiktokHashtags: ["#SakitLeher","#KerjaPejabatMY","#HadiahIbuBapa"], tiktokMonthlyViews: "7.8M tontonan", tiktokContentAngle: "Hook emosi: 'Beli untuk mak ayah yang selalu lenguh bahu' & pekerja WFH",
+            shopeeScore: 80, shopeeMonthlySales: "3,400+ unit/bln", shopeeAvgRating: 4.8, shopeeActiveSellers: 58,
+            webScore: 76, webBuzzSummary: "Permintaan gajet pemulihan postur (tech-neck) melonjak di kalangan pekerja digital & hadiah korporat."
+          },
+          trendHistory: buildHistory(26,81,24,87,29,80,1.5),
+          whyViral: "Margin tinggi (>65%) dengan persaingan penjual tempatan yang masih rendah berbanding gajet biasa; sangat kuat sebagai produk hadiah keluarga.",
+          marketingAngle: "Sasarkan iklan pada anak-anak yang ingin hadiahkan ibu bapa serta pekerja pejabat menghadap laptop >8 jam sehari.",
+          supplierTip: "Pilih model urutan mekanikal + haba sebenar (bukan hanya renjatan EMS lemah) supaya rating Shopee kekal 4.8+.",
+          riskWarning: "Sediakan manual penggunaan ringkas Bahasa Melayu di dalam kotak untuk kurangkan kes pelanggan salah guna.",
+          tags: ["urut","kesihatan","hadiah","blue-ocean","margin-tinggi"]
+        },
+        {
+          id: "my-travel-telekung",
+          name: "Telekung Travel Ultralight Kalis Air (Saiz Poket)",
+          subtitle: "Kain parachute premium sejuk, ringan 180g dengan beg pouch mini & sejadah muka",
+          category: "fesyen", categoryLabel: "Fesyen & Muslimah", status: "Naik Pantas", sourceType: "curated",
+          sellingPriceRM: 65, costPriceRM: 24, minCapitalRM: 600, estimatedMonthlyDemand: 11200, growth30dPct: 195,
+          competition: "Sederhana", suitableModels: ["borong","oem","dropship","preorder"], targetAudiences: ["milenial","keluarga","genz"],
+          signals: {
+            googleScore: 86, googleKeywords: ["telekung travel ringan","telekung parachute sejuk","telekung mini beg tangan"], googleGrowthText: "+195% carian konsisten & memuncak musim cuti",
+            tiktokScore: 89, tiktokHashtags: ["#TelekungTravel","#MuslimahMY","#BarangTravelWajib"], tiktokMonthlyViews: "11.4M tontonan", tiktokContentAngle: "Demo lipat masuk dalam handbag kecil + ujian kain tidak jarang & tidak terbang",
+            shopeeScore: 91, shopeeMonthlySales: "8,300+ helai/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 165,
+            webScore: 79, webBuzzSummary: "Peningkatan pelancongan domestik & umrah mendorong permintaan telekung kompak yang cepat kering."
+          },
+          trendHistory: buildHistory(45,86,41,89,52,91,1.15),
+          whyViral: "Menyelesaikan masalah wanita Muslimah membawa telekung besar ke pejabat, mall, atau melancong — kadar belian sebagai hadiah korporat juga tinggi.",
+          marketingAngle: "Tonjolkan ciri 'dagu stretchable muat semua bentuk muka', kain tak melekap, dan warna earth-tone estetik.",
+          supplierTip: "Boleh borong awal dari pembekal tekstil di Kenanga Wholesale City (MOQ 20 helai campur warna) sebelum naik taraf tag jenama sendiri.",
+          riskWarning: "Pastikan jahitan getah muka kemas dan kain tidak terlalu nipis/jarang — punca utama ulasan 1 bintang.",
+          tags: ["telekung","muslimah","travel","fesyen","hadiah"]
+        },
+        {
+          id: "my-portable-espresso",
+          name: "Pembuat Kopi Espresso Portable 3-in-1 USB-C",
+          subtitle: "Mesin kopi mini mudah alih serasi kapsul Nespresso, Dolce Gusto & serbuk kopi",
+          category: "rumah", categoryLabel: "Rumah & Dapur", status: "Blue Ocean", sourceType: "curated",
+          sellingPriceRM: 169, costPriceRM: 68, minCapitalRM: 1200, estimatedMonthlyDemand: 4200, growth30dPct: 255,
+          competition: "Rendah", suitableModels: ["borong","dropship","preorder"], targetAudiences: ["milenial","b2b","genz"],
+          signals: {
+            googleScore: 83, googleKeywords: ["portable espresso maker malaysia","mesin kopi camping usb","pembuat kopi kereta"], googleGrowthText: "+255% lonjakan trend glamping & kopi pejabat",
+            tiktokScore: 91, tiktokHashtags: ["#KopiCampingMY","#CoffeeLoverMY","#GajetPejabat"], tiktokMonthlyViews: "9.3M tontonan", tiktokContentAngle: "Bancuh espresso berkrim (crema tebal) di dalam kereta / tapak perkhemahan",
+            shopeeScore: 79, shopeeMonthlySales: "2,100+ unit/bln", shopeeAvgRating: 4.8, shopeeActiveSellers: 42,
+            webScore: 82, webBuzzSummary: "Trend budaya kopi spesialti & aktiviti healing/camping hujung minggu memacu segmen mesin kopi kompak."
+          },
+          trendHistory: buildHistory(25,83,22,91,28,79,1.55),
+          whyViral: "Untung bersih tinggi (~RM100/unit) dengan persaingan penjual tempatan masih sangat rendah; visual crema espresso keluar automatik sangat viral di TikTok.",
+          marketingAngle: "Bina konten 'Jimat RM350/bulan kos kopi' & jual kombo bersama kapsul kopi halal tempatan.",
+          supplierTip: "Pilih versi 'self-heating' (boleh panaskan air sejuk terus) — ia ciri utama yang pembeli sanggup bayar premium.",
+          riskWarning: "Produk elektronik RM150+ memerlukan keyakinan tinggi: wajib tawarkan waranti tempatan 6 bulan & video QA.",
+          tags: ["kopi","espresso","camping","blue-ocean","untung-tinggi"]
+        },
+        {
+          id: "my-tofu-cat-litter",
+          name: "Pasir Kucing Tofu Flushable Tanpa Habuk (Matcha/Peach)",
+          subtitle: "Pasir organik berasaskan kacang soya, gumpalan pantas 3 saat & boleh pam tandas",
+          category: "haiwan", categoryLabel: "Haiwan Peliharaan", status: "Stabil", sourceType: "curated",
+          sellingPriceRM: 26, costPriceRM: 10.5, minCapitalRM: 600, estimatedMonthlyDemand: 26000, growth30dPct: 145,
+          competition: "Sederhana", suitableModels: ["borong","oem","dropship"], targetAudiences: ["milenial","keluarga","genz"],
+          signals: {
+            googleScore: 84, googleKeywords: ["pasir kucing tofu murah","tofu cat litter flushable","pasir kucing tak berbau"], googleGrowthText: "+145% pertumbuhan stabil dengan kadar belian ulangan tertinggi",
+            tiktokScore: 85, tiktokHashtags: ["#KucingMalaysia","#CatLoverMY","#PasirKucingTofu"], tiktokMonthlyViews: "12.8M tontonan", tiktokContentAngle: "Ujian tuang air warna -> terus bergumpal & larut dalam air tanpa bau",
+            shopeeScore: 94, shopeeMonthlySales: "19,500+ pek/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 190,
+            webScore: 77, webBuzzSummary: "Populasi pemilik kucing di kondominium/apartmen Malaysia mendorong peralihan dari pasir bentonit berhabuk ke tofu."
+          },
+          trendHistory: buildHistory(58,84,54,85,65,94,1.05),
+          whyViral: "Produk keperluan habis guna (consumable) — sekali pelanggan puas hati, mereka akan beli 3–6 pek setiap bulan secara konsisten.",
+          marketingAngle: "Jual secara 'Bundle 4 Pek / 6 Pek Jimat Kos Pos' dengan pilihan wangian (Original, Teh Hijau, Peach, Charcoal).",
+          supplierTip: "Beli borong secara palet/kotak daripada pengimport gudang di Klang/Johor untuk kos mendarat bawah RM9.50/pek.",
+          riskWarning: "Berat fizikal mempengaruhi kos pos — pastikan guna program Free Shipping Shopee/TikTok & pembungkusan vakum tahan koyak.",
+          tags: ["kucing","haiwan","tofu","repeat-order","stabil"]
+        },
+        {
+          id: "my-gan-charger-65w",
+          name: "Pengecas Pantas GaN 65W 3-Port Kompak (Plug UK/MY)",
+          subtitle: "Satu pengecas saiz poket untuk MacBook, iPhone, Android & tablet serentak",
+          category: "gajet", categoryLabel: "Gajet & Aksesori", status: "Naik Pantas", sourceType: "curated",
+          sellingPriceRM: 68, costPriceRM: 26, minCapitalRM: 700, estimatedMonthlyDemand: 10400, growth30dPct: 185,
+          competition: "Sederhana", suitableModels: ["dropship","borong","oem"], targetAudiences: ["milenial","genz","b2b"],
+          signals: {
+            googleScore: 85, googleKeywords: ["gan charger 65w malaysia","charger laptop kecil usb c","pengecas pantas 3 pin uk"], googleGrowthText: "+185% carian gajet kerja hibrid & pelajar universiti",
+            tiktokScore: 84, tiktokHashtags: ["#TechMY","#GajetPelajar","#SetupMejaMY"], tiktokMonthlyViews: "6.4M tontonan", tiktokContentAngle: "Banding saiz charger laptop lama vs GaN 65W sebesar kotak AirPods",
+            shopeeScore: 88, shopeeMonthlySales: "7,200+ unit/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 135,
+            webScore: 81, webBuzzSummary: "Trend telefon pintar dijual tanpa kepala pengecas terus memacu jualan pengecas GaN pelbagai port."
+          },
+          trendHistory: buildHistory(44,85,39,84,50,88,1.2),
+          whyViral: "Menghapuskan keperluan membawa 3 pengecas berbeza; sangat laris di kalangan pelajar IPT, pekerja hibrid, dan pengembara.",
+          marketingAngle: "Bundelkan dengan kabel USB-C 100W sepanjang 2 meter (+RM12) supaya nampak jauh lebih berbaloi berbanding pesaing.",
+          supplierTip: "Wajib pilih versi plug 3-pin UK (Malaysia) yang ada sijil keselamatan / SIRIM.",
+          riskWarning: "Elakkan jual unit tanpa kawalan haba berkualiti rendah kerana ulasan 'charger panas' akan membunuh jualan.",
+          tags: ["charger","gan","gajet","laptop","pelajar"]
+        },
+        {
+          id: "my-insulated-tumbler",
+          name: "Tumbler Insulated 40oz Pemegang & Straw (Tahan Sejuk 24J)",
+          subtitle: "Botol keluli tahan karat 304 gred makanan muat cup-holder kereta dengan warna matte",
+          category: "rumah", categoryLabel: "Rumah & Dapur", status: "Naik Pantas", sourceType: "curated",
+          sellingPriceRM: 55, costPriceRM: 19.5, minCapitalRM: 500, estimatedMonthlyDemand: 15600, growth30dPct: 210,
+          competition: "Tinggi", suitableModels: ["dropship","borong","oem"], targetAudiences: ["genz","milenial","keluarga"],
+          signals: {
+            googleScore: 87, googleKeywords: ["tumbler 40oz malaysia","botol air tahan sejuk 24 jam","tumbler custom nama"], googleGrowthText: "+210% carian alternatif mampu milik jenama antarabangsa",
+            tiktokScore: 93, tiktokHashtags: ["#TumblerViral","#BotolAirEstetik","#AksesoriKeretaMY"], tiktokMonthlyViews: "19.2M tontonan", tiktokContentAngle: "Ujian ais kekal keras selepas 24 jam + servis ukiran laser nama custom",
+            shopeeScore: 92, shopeeMonthlySales: "11,400+ unit/bln", shopeeAvgRating: 4.8, shopeeActiveSellers: 260,
+            webScore: 83, webBuzzSummary: "Trend 'hydration aesthetic' dan pembelian korporat (doorgift / custom nama) memastikan permintaan kekal hangat."
+          },
+          trendHistory: buildHistory(46,87,42,93,49,92,1.25),
+          whyViral: "Alternatif RM55 kepada tumbler berjenama RM200+; peluang margin tambahan besar jika vendor tawarkan servis ukir nama.",
+          marketingAngle: "Tambahkan nilai dengan servis 'Ukir Nama Percuma / +RM10' dan boot silikon bawah percuma untuk elakkan perang harga.",
+          supplierTip: "Stok warna neutral terlaris (Cream, Matcha Green, Lilac, Matte Black) dahulu sebelum tambah warna bermusim.",
+          riskWarning: "Banyak versi tiruan nipis tidak tahan sejuk; uji sampel sendiri dengan ais selama 18 jam sebelum memborong.",
+          tags: ["tumbler","botol","custom","hadiah","rumah"]
+        },
+        {
+          id: "my-toneup-sunscreen",
+          name: "Pelindung Matahari Tone-Up SPF50+ PA++++ (Tanpa Whitecast)",
+          subtitle: "Pelindung UV ringan bertekstur esen air sesuai kulit sawo matang & mesra wuduk",
+          category: "kecantikan", categoryLabel: "Kecantikan & Skincare", status: "Meletup", sourceType: "curated",
+          sellingPriceRM: 39, costPriceRM: 12.5, minCapitalRM: 1000, estimatedMonthlyDemand: 19200, growth30dPct: 240,
+          competition: "Sederhana", suitableModels: ["oem","borong","dropship"], targetAudiences: ["genz","milenial"],
+          signals: {
+            googleScore: 92, googleKeywords: ["sunscreen mesra wuduk","sunscreen tak kelabu kulit melayu","tone up sunscreen spf50"], googleGrowthText: "+240% carian pelindung UV mesra cuaca lembap MY",
+            tiktokScore: 94, tiktokHashtags: ["#SunscreenMY","#SkincareMesraWuduk","#UVCameraTest"], tiktokMonthlyViews: "21.0M tontonan", tiktokContentAngle: "Ujian kamera UV + demo sapuan 2 jari tiada kesan kelabu (whitecast)",
+            shopeeScore: 93, shopeeMonthlySales: "13,800+ tiub/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 174,
+            webScore: 86, webBuzzSummary: "Sunscreen kini kategori no.1 paling cepat habis dan paling kerap dibeli semula oleh pengguna skincare Malaysia."
+          },
+          trendHistory: buildHistory(49,92,46,94,52,93,1.3),
+          whyViral: "Cuaca panas terik Malaysia + pendidikan UV di TikTok menjadikan sunscreen pembelian wajib bulanan dengan margin >65%.",
+          marketingAngle: "Buat video ujian kamera UV & ujian peluh luar rumah; tawarkan pek kombo 'Beli 2 Percuma Travel Size'.",
+          supplierTip: "Gunakan ujian makmal SPF sahih jika OEM, atau jadi stokis rasmi jenama tempatan sedang naik dengan margin ejen 35–45%.",
+          riskWarning: "Jangan guna stok tidak berdaftar KKM — produk kosmetik tanpa NOT berisiko disekat dari Shopee & TikTok Shop.",
+          tags: ["sunscreen","spf50","skincare","kecantikan","repeat-order"]
+        },
+        {
+          id: "my-puff-tote-bag",
+          name: "Beg Tote Puff Quilted Kalis Air (Muat Laptop 15 Inci)",
+          subtitle: "Beg bahu empuk gaya minimalis Korea dengan ruang botol air & zip keselamatan",
+          category: "fesyen", categoryLabel: "Fesyen & Muslimah", status: "Naik Pantas", sourceType: "curated",
+          sellingPriceRM: 48, costPriceRM: 17, minCapitalRM: 400, estimatedMonthlyDemand: 13400, growth30dPct: 205,
+          competition: "Sederhana", suitableModels: ["dropship","borong","preorder"], targetAudiences: ["genz","milenial"],
+          signals: {
+            googleScore: 82, googleKeywords: ["puffy tote bag malaysia","beg laptop wanita ringan","beg kelas universiti estetik"], googleGrowthText: "+205% carian musim semester universiti & kerja",
+            tiktokScore: 91, tiktokHashtags: ["#PuffyBagMY","#WhatInMyBagMY","#OOTDMalaysia"], tiktokMonthlyViews: "14.5M tontonan", tiktokContentAngle: "Video 'What's in my bag' muatkan laptop, tumbler, telekung & alat solek",
+            shopeeScore: 89, shopeeMonthlySales: "9,600+ unit/bln", shopeeAvgRating: 4.8, shopeeActiveSellers: 155,
+            webScore: 78, webBuzzSummary: "Beg tote empuk ringan menjadi alternatif selesa kepada beg kulit berat bagi pelajar kolej & wanita bekerja."
+          },
+          trendHistory: buildHistory(37,82,33,91,41,89,1.3),
+          whyViral: "Modal permulaan rendah (RM400 boleh mula), tiada isu saiz pakaian (kurang pulangan/return), dan visual sangat photogenic.",
+          marketingAngle: "Tambahkan keychain plushie / riben percuma sebagai nilai tambah — menaikkan kadar klik di TikTok Shop.",
+          supplierTip: "Pilih tali bahu lebar berspan (padded strap) dan kain nilon matte kalis percikan hujan.",
+          riskWarning: "Fesyen bergerak pantas — fokus 70% bajet pada warna selamat (Hitam, Krim, Kelabu).",
+          tags: ["beg","tote","fesyen","pelajar","dropship"]
+        },
+        {
+          id: "my-solar-motion-lamp",
+          name: "Lampu Solar Sensor Gerakan Luar 200-LED (Kalis Hujan IP65)",
+          subtitle: "Pencahayaan automatik halaman rumah & garaj tanpa bil elektrik dan tanpa pendawaian",
+          category: "rumah", categoryLabel: "Rumah & Dapur", status: "Blue Ocean", sourceType: "curated",
+          sellingPriceRM: 38, costPriceRM: 13.5, minCapitalRM: 450, estimatedMonthlyDemand: 14100, growth30dPct: 190,
+          competition: "Rendah", suitableModels: ["dropship","borong"], targetAudiences: ["keluarga","b2b"],
+          signals: {
+            googleScore: 84, googleKeywords: ["lampu solar luar rumah terang","solar motion sensor light shopee","lampu pagar automatik"], googleGrowthText: "+190% carian pemilik rumah taman & kampung MY",
+            tiktokScore: 83, tiktokHashtags: ["#DekorRumahMY","#LampuSolar","#TipsRumah"], tiktokMonthlyViews: "6.9M tontonan", tiktokContentAngle: "Demo sebelum/selepas halaman gelap jadi terang-benderang automatik bila lalu",
+            shopeeScore: 90, shopeeMonthlySales: "10,200+ unit/bln", shopeeAvgRating: 4.8, shopeeActiveSellers: 76,
+            webScore: 75, webBuzzSummary: "Kenaikan tarif elektrik & fokus keselamatan rumah meningkatkan minat kepada lampu solar pasang sendiri (DIY)."
+          },
+          trendHistory: buildHistory(39,84,34,83,47,90,1.25),
+          whyViral: "Purata tempahan pembeli ialah 3 hingga 6 unit sekaligus untuk keliling rumah, menggandakan nilai troli & keuntungan!",
+          marketingAngle: "Jual dalam 'Pek 4 Unit Jimat Keliling Rumah' dengan video pemasangan mudah 2 minit guna skru atau pita 3M.",
+          supplierTip: "Pilih panel solar berasingan (split cable 5m) supaya panel boleh diletak di bumbung dan lampu di bawah garaj.",
+          riskWarning: "Uji kapasiti bateri lithium sebenar; elakkan unit murah yang hanya menyala 2 jam selepas senja.",
+          tags: ["solar","lampu","rumah","diy","blue-ocean"]
+        },
+        {
+          id: "my-magnesium-gummy",
+          name: "Gummy Magnesium Glycinate + Ashwagandha (Sokongan Tidur)",
+          subtitle: "Suplemen kunyah berperisa beri bantu kurangkan stres & tingkatkan kualiti tidur",
+          category: "kesihatan", categoryLabel: "Kesihatan & Wellness", status: "Blue Ocean", sourceType: "curated",
+          sellingPriceRM: 69, costPriceRM: 21, minCapitalRM: 2000, estimatedMonthlyDemand: 7600, growth30dPct: 295,
+          competition: "Rendah", suitableModels: ["oem","borong","dropship"], targetAudiences: ["milenial","genz","keluarga"],
+          signals: {
+            googleScore: 89, googleKeywords: ["magnesium glycinate malaysia","gummy tidur lena halal","suplemen hilangkan stres"], googleGrowthText: "+295% lonjakan trend kesihatan mental & tidur MY",
+            tiktokScore: 90, tiktokHashtags: ["#MagnesiumMY","#SusahTidur","#WellnessMY"], tiktokMonthlyViews: "10.7M tontonan", tiktokContentAngle: "Storytelling pekerja stres / ibu penat berkongsi rutin tidur lebih berkualiti",
+            shopeeScore: 81, shopeeMonthlySales: "4,600+ botol/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 48,
+            webScore: 87, webBuzzSummary: "Trend global 'sleepmaxxing' & magnesium glycinate menembusi pasaran wellness Malaysia dengan persaingan awal."
+          },
+          trendHistory: buildHistory(24,89,22,90,27,81,1.55),
+          whyViral: "Margin tinggi (~70%), pembelian ulangan bulanan, dan masih sangat kurang jenama Halal tempatan yang dominan.",
+          marketingAngle: "Fokus pada pendidikan manfaat Magnesium Glycinate vs Magnesium biasa serta status pektin tumbuhan Halal.",
+          supplierTip: "Pilih formula pektin buah (bukan gelatin haiwan) dan pastikan pengkelasan makanan KKM/MeSTI teratur.",
+          riskWarning: "Kategori kesihatan dikawal ketat oleh garis panduan iklan — guna bahasa 'menyokong ketenangan & rehat'.",
+          tags: ["magnesium","suplemen","tidur","blue-ocean","repeat-order"]
+        },
+        {
+          id: "my-portable-milk-warmer",
+          name: "Pemanas Susu Bayi Portable Tanpa Wayar (Kawalan Suhu)",
+          subtitle: "Panaskan susu ibu/formula dalam 4 minit di dalam kereta atau pusat beli-belah",
+          category: "bayi", categoryLabel: "Ibu & Bayi", status: "Blue Ocean", sourceType: "curated",
+          sellingPriceRM: 119, costPriceRM: 44, minCapitalRM: 900, estimatedMonthlyDemand: 5400, growth30dPct: 225,
+          competition: "Rendah", suitableModels: ["borong","dropship","oem"], targetAudiences: ["keluarga"],
+          signals: {
+            googleScore: 85, googleKeywords: ["portable bottle warmer malaysia","pemanas susu bayi travel","hadiah newborn praktikal"], googleGrowthText: "+225% carian ibu bapa muda & hadiah kelahiran",
+            tiktokScore: 88, tiktokHashtags: ["#IbuBaruMY","#BarangBayiWajib","#TravelDenganBayi"], tiktokMonthlyViews: "8.1M tontonan", tiktokContentAngle: "Situasi bayi menangis dalam kereta -> susu siap suhu 40°C tanpa cari air panas",
+            shopeeScore: 84, shopeeMonthlySales: "3,100+ unit/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 52,
+            webScore: 80, webBuzzSummary: "Ibu bapa muda sanggup melabur pada gajet penjagaan bayi yang menjimatkan masa ketika keluar rumah."
+          },
+          trendHistory: buildHistory(30,85,29,88,34,84,1.4),
+          whyViral: "Menyelesaikan masalah kritikal ibu bapa muda; untung RM75/unit dengan persaingan jauh lebih rendah berbanding pakaian bayi.",
+          marketingAngle: "Tawarkan sebagai 'Hadiah Newborn Paling Berguna' lengkap kad ucapan percuma & adapter botol popular.",
+          supplierTip: "Wajib pastikan bahan bebas BPA (BPA-Free) dan keluli tahan karat gred perubatan 316.",
+          riskWarning: "Sediakan jadual keserasian saiz leher botol pada gambar produk untuk elakkan tersalah pilih adapter.",
+          tags: ["bayi","ibu","hadiah","blue-ocean","untung-tinggi"]
+        },
+        {
+          id: "my-chili-oil-gourmet",
+          name: "Crispy Chili Oil Bawang Putih Gourmet (Halal)",
+          subtitle: "Minyak cili rangup serbaguna untuk mi, nasi panas, dim sum & masakan ekspres",
+          category: "makanan", categoryLabel: "Makanan & Minuman", status: "Naik Pantas", sourceType: "curated",
+          sellingPriceRM: 24, costPriceRM: 9, minCapitalRM: 350, estimatedMonthlyDemand: 16200, growth30dPct: 198,
+          competition: "Sederhana", suitableModels: ["oem","preorder","borong","dropship"], targetAudiences: ["genz","milenial","keluarga"],
+          signals: {
+            googleScore: 83, googleKeywords: ["crispy chili oil halal","sambal minyak cili rangup","chili oil sedap malaysia"], googleGrowthText: "+198% carian condiment sedia dimakan (RTE)",
+            tiktokScore: 91, tiktokHashtags: ["#ChiliOilMY","#MakanSedapMY","#MenuBujang"], tiktokMonthlyViews: "13.9M tontonan", tiktokContentAngle: "Video tuang minyak cili rangup atas telur mata & nasi panas",
+            shopeeScore: 87, shopeeMonthlySales: "11,200+ balang/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 130,
+            webScore: 79, webBuzzSummary: "Permintaan tinggi bagi sos gourmet sedia makan yang membantu pelajar & pekerja sibuk."
+          },
+          trendHistory: buildHistory(38,83,36,91,43,87,1.3),
+          whyViral: "Modal mula paling rendah (RM350), margin >60%, dan kadar belian semula luar biasa kuat setiap 2–3 minggu.",
+          marketingAngle: "Jual 'Pek Kombo 2 Tahap Kepedasan (Original Rangup + Extra Pedas)' dan fokus TikTok Live.",
+          supplierTip: "Guna botol kaca bertutup kedap induksi (induction seal) supaya minyak tidak bocor semasa pos.",
+          riskWarning: "Kebocoran minyak punca #1 tuntutan refund — wajib bungkus dengan inflatable air-column wrap.",
+          tags: ["makanan","sambal","chili-oil","modal-rendah","repeat-order"]
+        }
+      ];
+
+      // State
+      var state = {
+        criteria: {
+          keyword: "",
+          category: "semua",
+          budget: "permulaan",
+          businessModel: "borong",
+          minMarginPct: 35,
+          competitionPref: "semua",
+          platforms: ["google","tiktok","shopee","web"],
+          audience: "semua"
+        },
+        api: {
+          enableLiveGoogleTrends: true,
+          geminiApiKey: ""
+        },
+        liveTrends: FALLBACK_TRENDS.slice(),
+        liveGoogleConnected: false,
+        liveAiProducts: [],
+        geminiUsed: false,
+        analyzed: [],
+        sortBy: "matchScore",
+        viewMode: "grid",
+        focusedId: null,
+        compareIds: [],
+        loading: false
+      };
+
+      try {
+        var savedApi = localStorage.getItem("niagix_etrends_standalone_api");
+        if (savedApi) {
+          var parsedApi = JSON.parse(savedApi);
+          state.api.enableLiveGoogleTrends = parsedApi.enableLiveGoogleTrends !== false;
+          state.api.geminiApiKey = parsedApi.geminiApiKey || "";
+        }
+      } catch (e) {}
+
+      // Helpers
+      var BUDGET_MAX = { mikro: 500, permulaan: 2000, sederhana: 10000, besar: 100000 };
+      var COMP_RANK = { Rendah: 1, Sederhana: 2, Tinggi: 3 };
+      var MODEL_LABELS = { dropship: "Dropship / Affiliate", borong: "Reseller / Borong", oem: "Jenama Sendiri (OEM)", preorder: "Pre-Order" };
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function computeTrendScore(product, platforms) {
+        var active = platforms.length ? platforms : ["google","tiktok","shopee","web"];
+        var map = {
+          google: product.signals.googleScore,
+          tiktok: product.signals.tiktokScore,
+          shopee: product.signals.shopeeScore,
+          web: product.signals.webScore
+        };
+        var sum = active.reduce(function (a, p) { return a + (map[p] || 75); }, 0);
+        var avg = sum / active.length;
+        var bonus = Math.min(8, Math.round(product.growth30dPct / 50));
+        return Math.min(99, Math.max(25, Math.round(avg * 0.94 + bonus)));
+      }
+
+      function analyzeProduct(product, c) {
+        var profit = Number(Math.max(0, product.sellingPriceRM - product.costPriceRM).toFixed(2));
+        var margin = product.sellingPriceRM > 0 ? Math.round((profit / product.sellingPriceRM) * 100) : 0;
+        var trendScore = computeTrendScore(product, c.platforms);
+        var reasons = [];
+        var score = Math.round((trendScore / 100) * 25);
+
+        if (c.category === "semua" || product.category === c.category) {
+          score += 18;
+          if (c.category !== "semua") reasons.push("Kategori tepat: " + product.categoryLabel);
+        } else { score += 4; }
+
+        var maxB = BUDGET_MAX[c.budget] || 2000;
+        if (product.minCapitalRM <= maxB) {
+          score += 18;
+          reasons.push("Modal min RM " + product.minCapitalRM.toLocaleString("ms-MY") + " dalam bajet");
+        } else if (product.minCapitalRM <= maxB * 1.5) { score += 9; } else { score += 2; }
+
+        if (product.suitableModels.indexOf(c.businessModel) !== -1) {
+          score += 14;
+          reasons.push("Sesuai model " + MODEL_LABELS[c.businessModel]);
+        } else { score += 4; }
+
+        if (margin >= c.minMarginPct) {
+          score += 13;
+          reasons.push("Margin " + margin + "% melepasi sasaran");
+        } else if (margin >= c.minMarginPct - 10) { score += 7; } else { score += 2; }
+
+        if (c.competitionPref === "semua" || product.competition === c.competitionPref) {
+          score += 7;
+          if (product.competition === "Rendah") reasons.push("Persaingan rendah (Blue Ocean)");
+        } else if (c.competitionPref === "Rendah" && product.competition === "Sederhana") { score += 3; }
+
+        if (c.audience === "semua" || product.targetAudiences.indexOf(c.audience) !== -1) {
+          score += 5;
+        }
+
+        var kw = c.keyword.trim().toLowerCase();
+        if (kw) {
+          var hay = [product.name, product.subtitle, product.categoryLabel, product.whyViral]
+            .concat(product.tags, product.signals.googleKeywords, product.signals.tiktokHashtags)
+            .join(" ").toLowerCase();
+          var terms = kw.split(/\s+/).filter(Boolean);
+          var hit = terms.some(function (t) { return hay.indexOf(t) !== -1; });
+          if (hit) {
+            score = Math.min(99, score + 10);
+            reasons.unshift('Padanan "' + c.keyword.trim() + '"');
+          } else {
+            score = Math.max(15, score - 35);
+          }
+        }
+        if (product.sourceType === "live-ai") {
+          reasons.unshift("Analisis Live Web & AI terkini");
+        }
+
+        return Object.assign({}, product, {
+          trendScore: trendScore,
+          matchScore: Math.min(99, Math.max(18, Math.round(score))),
+          profitPerUnitRM: profit,
+          marginPct: margin,
+          matchReasons: reasons.slice(0, 3)
+        });
+      }
+
+      function sortProducts(list, sortBy) {
+        return list.slice().sort(function (a, b) {
+          if (sortBy === "trendScore") return b.trendScore - a.trendScore;
+          if (sortBy === "growth30d") return b.growth30dPct - a.growth30dPct;
+          if (sortBy === "marginPct") return b.marginPct - a.marginPct;
+          if (sortBy === "competition") return (COMP_RANK[a.competition] - COMP_RANK[b.competition]) || (b.trendScore - a.trendScore);
+          return (b.matchScore - a.matchScore) || (b.trendScore - a.trendScore);
+        });
+      }
+
+      function computeProducts() {
+        var c = state.criteria;
+        var pool = state.liveAiProducts.concat(CURATED_PRODUCTS);
+
+        if (c.category !== "semua") {
+          var catM = pool.filter(function (p) { return p.category === c.category || p.sourceType === "live-ai"; });
+          if (catM.length) pool = catM;
+        }
+
+        var kw = c.keyword.trim().toLowerCase();
+        if (kw) {
+          var terms = kw.split(/\s+/).filter(Boolean);
+          var kwM = pool.filter(function (p) {
+            if (p.sourceType === "live-ai") return true;
+            var hay = [p.name, p.subtitle, p.categoryLabel, p.whyViral]
+              .concat(p.tags, p.signals.googleKeywords, p.signals.tiktokHashtags)
+              .join(" ").toLowerCase();
+            return terms.some(function (t) { return hay.indexOf(t) !== -1; });
+          });
+          if (kwM.length) pool = kwM;
+        }
+
+        state.analyzed = sortProducts(pool.map(function (p) { return analyzeProduct(p, c); }), state.sortBy);
+        if (!state.focusedId || !state.analyzed.some(function (p) { return p.id === state.focusedId; })) {
+          state.focusedId = state.analyzed[0] ? state.analyzed[0].id : null;
+        }
+      }
+
+      // Live Google Trends RSS (best-effort via rss2json CORS bridge)
+      function fetchLiveGoogleTrends() {
+        if (!state.api.enableLiveGoogleTrends) {
+          state.liveTrends = FALLBACK_TRENDS.slice();
+          state.liveGoogleConnected = false;
+          renderHeaderStatus();
+          renderTicker();
+          return Promise.resolve();
+        }
+        var url = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://trends.google.com/trending/rss?geo=MY");
+        return fetch(url)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (json) {
+            if (json && json.status === "ok" && Array.isArray(json.items) && json.items.length) {
+              state.liveTrends = json.items.slice(0, 10).map(function (it) {
+                return {
+                  title: it.title || "Trend MY",
+                  traffic: "Trending MY",
+                  newsTitle: (it.description || "").replace(/<[^>]+>/g, "").slice(0, 110),
+                  isLive: true
+                };
+              });
+              state.liveGoogleConnected = true;
+            } else {
+              state.liveTrends = FALLBACK_TRENDS.slice();
+              state.liveGoogleConnected = false;
+            }
+          })
+          .catch(function () {
+            state.liveTrends = FALLBACK_TRENDS.slice();
+            state.liveGoogleConnected = false;
+          })
+          .finally(function () {
+            renderHeaderStatus();
+            renderTicker();
+          });
+      }
+
+      // Live Gemini AI Search Grounding directly from browser
+      function runGeminiLive() {
+        var key = (state.api.geminiApiKey || "").trim();
+        if (!key) {
+          state.liveAiProducts = [];
+          state.geminiUsed = false;
+          showNotice("");
+          return Promise.resolve();
+        }
+        var c = state.criteria;
+        var prompt = "Anda penganalisis pasaran e-dagang Malaysia untuk sistem NIAGIX: eTrends. " +
+          "Gunakan carian web terkini untuk mencari 5 produk TERKINI yang sedang viral di pasaran Malaysia (Google Trends MY, TikTok Shop MY, Shopee Malaysia) yang sesuai dengan kriteria vendor berikut:\n" +
+          "- Kata kunci: " + (c.keyword || "Produk viral terkini Malaysia") + "\n" +
+          "- Kategori: " + c.category + "\n- Modal: " + c.budget + "\n- Model bisnes: " + c.businessModel +
+          "\n- Sasaran margin min: " + c.minMarginPct + "%\n- Persaingan: " + c.competitionPref +
+          "\n\nKembalikan HANYA JSON array sah (tanpa markdown) mengandungi 5 objek produk dalam Bahasa Melayu dengan medan: name, subtitle, category (kecantikan|makanan|fesyen|gajet|rumah|kesihatan|bayi|haiwan), status (Meletup|Naik Pantas|Blue Ocean|Stabil), sellingPriceRM, costPriceRM, minCapitalRM, estimatedMonthlyDemand, growth30dPct, competition (Rendah|Sederhana|Tinggi), googleScore, googleKeywords (array), googleGrowthText, tiktokScore, tiktokHashtags (array), tiktokMonthlyViews, tiktokContentAngle, shopeeScore, shopeeMonthlySales, shopeeAvgRating, shopeeActiveSellers, webScore, webBuzzSummary, whyViral, marketingAngle, supplierTip, riskWarning, tags (array).";
+
+        return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.4 }
+          })
+        })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          var txt = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+            ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("\n") : "";
+          var m = txt.match(/\[[\s\S]*\]/);
+          if (!m) throw new Error("Format JSON tidak ditemui.");
+          var arr = JSON.parse(m[0]);
+          var catMap = { kecantikan: "Kecantikan & Skincare", makanan: "Makanan & Minuman", fesyen: "Fesyen & Muslimah", gajet: "Gajet & Aksesori", rumah: "Rumah & Dapur", kesihatan: "Kesihatan & Wellness", bayi: "Ibu & Bayi", haiwan: "Haiwan Peliharaan" };
+          state.liveAiProducts = arr.slice(0, 6).map(function (r, idx) {
+            var cat = catMap[r.category] ? r.category : "gajet";
+            var sell = Math.max(5, Number(r.sellingPriceRM) || 49);
+            var cost = Math.min(sell * 0.85, Math.max(2, Number(r.costPriceRM) || Math.round(sell * 0.42)));
+            var gS = Math.min(100, Math.max(30, Number(r.googleScore) || 84));
+            var tS = Math.min(100, Math.max(30, Number(r.tiktokScore) || 90));
+            var sS = Math.min(100, Math.max(30, Number(r.shopeeScore) || 85));
+            return {
+              id: "live-ai-" + Date.now() + "-" + idx,
+              name: String(r.name || "Produk Viral MY"),
+              subtitle: String(r.subtitle || "Dikesan melalui analisis Live AI & Web Malaysia"),
+              category: cat,
+              categoryLabel: catMap[cat],
+              status: ["Meletup","Naik Pantas","Blue Ocean","Stabil"].indexOf(r.status) !== -1 ? r.status : "Naik Pantas",
+              sourceType: "live-ai",
+              sellingPriceRM: Number(sell.toFixed(2)),
+              costPriceRM: Number(cost.toFixed(2)),
+              minCapitalRM: Math.max(100, Number(r.minCapitalRM) || 500),
+              estimatedMonthlyDemand: Math.max(300, Number(r.estimatedMonthlyDemand) || 5000),
+              growth30dPct: Math.max(20, Number(r.growth30dPct) || 180),
+              competition: ["Rendah","Sederhana","Tinggi"].indexOf(r.competition) !== -1 ? r.competition : "Sederhana",
+              suitableModels: ["dropship","borong","oem"],
+              targetAudiences: ["genz","milenial","keluarga"],
+              signals: {
+                googleScore: gS,
+                googleKeywords: Array.isArray(r.googleKeywords) ? r.googleKeywords.slice(0, 4) : [String(r.name || "viral")],
+                googleGrowthText: String(r.googleGrowthText || "Lonjakan carian terkini Malaysia"),
+                tiktokScore: tS,
+                tiktokHashtags: Array.isArray(r.tiktokHashtags) ? r.tiktokHashtags.slice(0, 4) : ["#TikTokShopMY","#RacunTikTok"],
+                tiktokMonthlyViews: String(r.tiktokMonthlyViews || "5.4M tontonan"),
+                tiktokContentAngle: String(r.tiktokContentAngle || "Video demo penggunaan pantas 20 saat"),
+                shopeeScore: sS,
+                shopeeMonthlySales: String(r.shopeeMonthlySales || "3,200+ terjual/bln"),
+                shopeeAvgRating: Number(r.shopeeAvgRating) || 4.8,
+                shopeeActiveSellers: Number(r.shopeeActiveSellers) || 90,
+                webScore: Math.min(100, Math.max(35, Number(r.webScore) || 80)),
+                webBuzzSummary: String(r.webBuzzSummary || "Perbincangan aktif di media sosial & carian web Malaysia.")
+              },
+              trendHistory: buildHistory(Math.round(gS*0.4), gS, Math.round(tS*0.35), tS, Math.round(sS*0.45), sS, 1.35),
+              whyViral: String(r.whyViral || "Lonjakan permintaan organik di TikTok Shop & Shopee Malaysia."),
+              marketingAngle: String(r.marketingAngle || "Fokus pada video demo penyelesaian masalah & bundle bernilai tinggi."),
+              supplierTip: String(r.supplierTip || "Bandingkan pembekal borong tempatan / 1688 dan uji stok kecil dahulu."),
+              riskWarning: String(r.riskWarning || "Pantau perang harga pesaing & kualiti pembungkusan kurier."),
+              tags: Array.isArray(r.tags) ? r.tags : ["Live AI","Viral MY"]
+            };
+          });
+          state.geminiUsed = state.liveAiProducts.length > 0;
+          showNotice("");
+        })
+        .catch(function (err) {
+          state.liveAiProducts = [];
+          state.geminiUsed = false;
+          showNotice("Gemini Live tidak dapat disambung (" + err.message + "). Memaparkan analisis dataset pasaran Malaysia tempatan.");
+        });
+      }
+
+      function showNotice(msg) {
+        var el = document.getElementById("noticeBar");
+        if (!msg) {
+          el.classList.remove("show");
+          el.textContent = "";
+        } else {
+          el.textContent = "⚠ " + msg;
+          el.classList.add("show");
+        }
+      }
+
+      // Renderers
+      function renderHeaderStatus() {
+        var pill = document.getElementById("modePill");
+        var txt = document.getElementById("modePillText");
+        pill.className = "status-pill";
+        if (state.geminiUsed) {
+          pill.classList.add("live-ai");
+          txt.textContent = "Mod Live AI + Web Aktif";
+        } else if (state.liveGoogleConnected) {
+          pill.classList.add("live-trends");
+          txt.textContent = "Mod Hibrid: Google Trends MY Live";
+        } else {
+          txt.textContent = "Mod Hibrid (Dataset Pasaran MY)";
+        }
+
+        var cmpBtn = document.getElementById("btnCompareOpen");
+        document.getElementById("compareCount").textContent = String(state.compareIds.length);
+        cmpBtn.style.display = state.compareIds.length > 0 ? "inline-flex" : "none";
+      }
+
+      function renderTicker() {
+        var badge = document.getElementById("tickerBadge");
+        badge.className = "ticker-badge" + (state.liveGoogleConnected ? " live" : "");
+        badge.textContent = state.liveGoogleConnected ? "● GOOGLE TRENDS MY LIVE" : "ISYARAT CARIAN MY";
+
+        var list = document.getElementById("tickerList");
+        list.innerHTML = state.liveTrends.map(function (it) {
+          return '<button type="button" class="trend-chip" data-kw="' + esc(it.title) + '" title="' + esc(it.newsTitle || it.title) + '">' +
+            '<span>🔍 ' + esc(it.title) + '</span>' +
+            '<span class="vol">' + esc(it.traffic) + '</span>' +
+            '</button>';
+        }).join("");
+
+        list.querySelectorAll(".trend-chip").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var kw = btn.getAttribute("data-kw") || "";
+            state.criteria.keyword = kw;
+            state.criteria.category = "semua";
+            syncFormFromState();
+            triggerAnalyze();
+          });
+        });
+      }
+
+      function renderKpis() {
+        var list = state.analyzed;
+        var total = list.length;
+        var avgTrend = total ? Math.round(list.reduce(function (s, p) { return s + p.trendScore; }, 0) / total) : 0;
+        var topB = total ? list.slice().sort(function (a, b) { return b.growth30dPct - a.growth30dPct; })[0] : null;
+        var avgMargin = total ? Math.round(list.reduce(function (s, p) { return s + p.marginPct; }, 0) / total) : 0;
+        var avgProfit = total ? (list.reduce(function (s, p) { return s + p.profitPerUnitRM; }, 0) / total).toFixed(2) : "0.00";
+        var blueCount = list.filter(function (p) { return p.status === "Blue Ocean" || (p.competition === "Rendah" && p.trendScore >= 75); }).length;
+
+        var cards = [
+          {
+            title: "Produk Padanan & Skor Viral", val: total + " Produk", sub: "Purata Trend Score " + avgTrend + "/100",
+            badge: avgTrend >= 85 ? "Pasaran Panas" : "Momentum Baik", icon: "🔥"
+          },
+          {
+            title: "Lonjakan Terpantas (30 Hari)", val: "+" + (topB ? topB.growth30dPct : 0) + "%", sub: topB ? topB.name : "-",
+            badge: "Breakout #1", icon: "📈"
+          },
+          {
+            title: "Purata Margin & Untung/Unit", val: avgMargin + "%", sub: "Anggaran RM " + avgProfit + " untung kasar / unit",
+            badge: "Kira dalam MYR", icon: "💰"
+          },
+          {
+            title: "Peluang Blue Ocean", val: blueCount + " Produk", sub: "Permintaan tinggi dengan persaingan rendah",
+            badge: "Risiko Rendah", icon: "💎"
+          }
+        ];
+
+        document.getElementById("kpiGrid").innerHTML = cards.map(function (c) {
+          return '<div class="card kpi-card">' +
+            '<div class="kpi-top">' +
+              '<div class="kpi-icon">' + c.icon + '</div>' +
+              '<span class="kpi-badge">' + esc(c.badge) + '</span>' +
+            '</div>' +
+            '<div class="kpi-label">' + esc(c.title) + '</div>' +
+            '<div class="kpi-val">' + esc(c.val) + '</div>' +
+            '<div class="kpi-sub" title="' + esc(c.sub) + '">' + esc(c.sub) + '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      // Custom Interactive SVG Multi-Platform Area Chart
+      function renderTrendChart(svgId, tooltipId, product, showLegend) {
+        var svg = document.getElementById(svgId);
+        var tip = document.getElementById(tooltipId);
+        if (!svg || !product) return;
+
+        if (showLegend) {
+          document.getElementById("trendLegend").innerHTML =
+            '<span class="legend-item"><span class="dot" style="background:#f5b73b;"></span>Google Trends (' + product.signals.googleScore + ')</span>' +
+            '<span class="legend-item"><span class="dot" style="background:#d96b38;"></span>TikTok Viral (' + product.signals.tiktokScore + ')</span>' +
+            '<span class="legend-item"><span class="dot" style="background:#f4eee3;"></span>Shopee MY (' + product.signals.shopeeScore + ')</span>';
+        }
+
+        var data = product.trendHistory;
+        var W = 640, H = 245, padL = 34, padR = 16, padT = 14, padB = 30;
+        var cW = W - padL - padR, cH = H - padT - padB;
+        var xAt = function (i) { return padL + (i / (data.length - 1)) * cW; };
+        var yAt = function (v) { return padT + (1 - v / 100) * cH; };
+
+        var makePath = function (key) {
+          return data.map(function (d, i) { return (i === 0 ? "M" : "L") + xAt(i).toFixed(1) + "," + yAt(d[key]).toFixed(1); }).join(" ");
+        };
+        var makeArea = function (key) {
+          return makePath(key) + " L" + xAt(data.length - 1).toFixed(1) + "," + (padT + cH) + " L" + xAt(0).toFixed(1) + "," + (padT + cH) + " Z";
+        };
+
+        var gridLines = [0, 25, 50, 75, 100].map(function (v) {
+          var y = yAt(v).toFixed(1);
+          return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#433730" stroke-dasharray="3 3" />' +
+                 '<text x="' + (padL - 8) + '" y="' + (Number(y) + 3.5) + '" text-anchor="end" font-size="10" fill="#a8998c" font-family="JetBrains Mono, monospace">' + v + '</text>';
+        }).join("");
+
+        var xLabels = data.map(function (d, i) {
+          if (i % 2 !== 0 && i !== data.length - 1) return "";
+          return '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#a8998c">' + esc(d.label) + '</text>';
+        }).join("");
+
+        var hitCols = data.map(function (d, i) {
+          var x = xAt(i);
+          var step = cW / (data.length - 1);
+          return '<g class="trend-hover-col" data-idx="' + i + '">' +
+            '<rect x="' + (x - step / 2).toFixed(1) + '" y="' + padT + '" width="' + step.toFixed(1) + '" height="' + cH + '" fill="transparent" style="cursor:crosshair;" />' +
+            '<circle cx="' + x.toFixed(1) + '" cy="' + yAt(d.tiktok).toFixed(1) + '" r="3.6" fill="#d96b38" stroke="#241e1b" stroke-width="1.5" />' +
+            '<circle cx="' + x.toFixed(1) + '" cy="' + yAt(d.google).toFixed(1) + '" r="3.4" fill="#f5b73b" stroke="#241e1b" stroke-width="1.5" />' +
+            '<circle cx="' + x.toFixed(1) + '" cy="' + yAt(d.shopee).toFixed(1) + '" r="3.1" fill="#f4eee3" stroke="#241e1b" stroke-width="1.5" />' +
+          '</g>';
+        }).join("");
+
+        svg.innerHTML =
+          '<defs>' +
+            '<linearGradient id="gT_' + svgId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d96b38" stop-opacity="0.28"/><stop offset="100%" stop-color="#d96b38" stop-opacity="0"/></linearGradient>' +
+            '<linearGradient id="gG_' + svgId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5b73b" stop-opacity="0.26"/><stop offset="100%" stop-color="#f5b73b" stop-opacity="0"/></linearGradient>' +
+            '<linearGradient id="gS_' + svgId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f4eee3" stop-opacity="0.14"/><stop offset="100%" stop-color="#f4eee3" stop-opacity="0"/></linearGradient>' +
+          '</defs>' +
+          gridLines + xLabels +
+          '<path d="' + makeArea("tiktok") + '" fill="url(#gT_' + svgId + ')" />' +
+          '<path d="' + makeArea("google") + '" fill="url(#gG_' + svgId + ')" />' +
+          '<path d="' + makeArea("shopee") + '" fill="url(#gS_' + svgId + ')" />' +
+          '<path d="' + makePath("shopee") + '" fill="none" stroke="#f4eee3" stroke-width="2" stroke-linejoin="round" />' +
+          '<path d="' + makePath("google") + '" fill="none" stroke="#f5b73b" stroke-width="2.4" stroke-linejoin="round" />' +
+          '<path d="' + makePath("tiktok") + '" fill="none" stroke="#d96b38" stroke-width="2.5" stroke-linejoin="round" />' +
+          hitCols;
+
+        if (tip) {
+          svg.querySelectorAll(".trend-hover-col").forEach(function (g) {
+            g.addEventListener("mouseenter", function () {
+              var idx = Number(g.getAttribute("data-idx"));
+              var d = data[idx];
+              tip.innerHTML = '<strong>' + esc(d.label) + '</strong><br/>' +
+                '<span style="color:#b8491b;font-weight:700;">● TikTok: ' + d.tiktok + '</span><br/>' +
+                '<span style="color:#a66d08;font-weight:700;">● Google: ' + d.google + '</span><br/>' +
+                '<span style="color:#4d4036;font-weight:700;">● Shopee: ' + d.shopee + '</span>';
+              var pctX = (xAt(idx) / W) * 100;
+              tip.style.left = Math.min(72, Math.max(4, pctX - 10)) + "%";
+              tip.style.top = "8px";
+              tip.classList.add("visible");
+            });
+            g.addEventListener("mouseleave", function () {
+              tip.classList.remove("visible");
+            });
+          });
+        }
+      }
+
+      // Custom Interactive SVG Scatter Opportunity Matrix
+      function renderScatterChart() {
+        var svg = document.getElementById("scatterSvg");
+        var tip = document.getElementById("scatterTooltip");
+        var list = state.analyzed.slice(0, 12);
+        if (!svg || !list.length) return;
+
+        var W = 460, H = 245, padL = 38, padR = 18, padT = 16, padB = 34;
+        var cW = W - padL - padR, cH = H - padT - padB;
+        var minM = 45, maxM = 78, minT = 72, maxT = 100;
+        var xAt = function (m) { return padL + Math.min(1, Math.max(0, (m - minM) / (maxM - minM))) * cW; };
+        var yAt = function (t) { return padT + (1 - Math.min(1, Math.max(0, (t - minT) / (maxT - minT)))) * cH; };
+        var colorMap = { Rendah: "#7ed096", Sederhana: "#f5b73b", Tinggi: "#d96b38" };
+
+        var gridY = [75, 80, 85, 90, 95, 100].map(function (v) {
+          var y = yAt(v).toFixed(1);
+          return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#433730" stroke-dasharray="3 3" />' +
+                 '<text x="' + (padL - 7) + '" y="' + (Number(y) + 3.5) + '" text-anchor="end" font-size="10" fill="#a8998c" font-family="JetBrains Mono, monospace">' + v + '</text>';
+        }).join("");
+
+        var gridX = [50, 55, 60, 65, 70, 75].map(function (v) {
+          var x = xAt(v).toFixed(1);
+          return '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + cH) + '" stroke="#433730" stroke-dasharray="3 3" />' +
+                 '<text x="' + x + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10" fill="#a8998c" font-family="JetBrains Mono, monospace">' + v + '%</text>';
+        }).join("");
+
+        var dots = list.map(function (p) {
+          var cx = xAt(p.marginPct).toFixed(1);
+          var cy = yAt(p.trendScore).toFixed(1);
+          var r = Math.min(13, Math.max(6.5, Math.sqrt(p.estimatedMonthlyDemand / 180))).toFixed(1);
+          var active = p.id === state.focusedId;
+          return '<circle class="sc-dot" data-id="' + esc(p.id) + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '" ' +
+            'fill="' + (colorMap[p.competition] || "#f5b73b") + '" fill-opacity="' + (active ? "1" : "0.84") + '" ' +
+            'stroke="' + (active ? "#f4eee3" : "#251f1c") + '" stroke-width="' + (active ? "2.5" : "1.5") + '" style="cursor:pointer;" />';
+        }).join("");
+
+        svg.innerHTML = gridY + gridX +
+          '<text x="' + (padL + cW / 2) + '" y="' + (H - 1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b0a296">Margin Keuntungan (%)</text>' +
+          dots;
+
+        svg.querySelectorAll(".sc-dot").forEach(function (dot) {
+          dot.addEventListener("mouseenter", function () {
+            var id = dot.getAttribute("data-id");
+            var p = state.analyzed.find(function (x) { return x.id === id; });
+            if (!p) return;
+            tip.innerHTML = '<strong>' + esc(p.name) + '</strong><br/>' +
+              'Skor Viral: <span class="mono">' + p.trendScore + '/100</span><br/>' +
+              'Margin: <span class="mono">' + p.marginPct + '% (RM ' + p.profitPerUnitRM.toFixed(2) + ')</span><br/>' +
+              'Persaingan: ' + esc(p.competition);
+            var pctX = (Number(dot.getAttribute("cx")) / W) * 100;
+            tip.style.left = Math.min(54, Math.max(4, pctX - 18)) + "%";
+            tip.style.top = "8px";
+            tip.classList.add("visible");
+          });
+          dot.addEventListener("mouseleave", function () {
+            tip.classList.remove("visible");
+          });
+          dot.addEventListener("click", function () {
+            var id = dot.getAttribute("data-id");
+            var p = state.analyzed.find(function (x) { return x.id === id; });
+            if (p) openDetailModal(p);
+          });
+        });
+      }
+
+      function renderCharts() {
+        var sel = document.getElementById("chartProductSelect");
+        sel.innerHTML = state.analyzed.slice(0, 10).map(function (p) {
+          return '<option value="' + esc(p.id) + '"' + (p.id === state.focusedId ? " selected" : "") + '>' +
+            esc(p.name) + ' (+' + p.growth30dPct + '%)</option>';
+        }).join("");
+
+        var active = state.analyzed.find(function (p) { return p.id === state.focusedId; }) || state.analyzed[0];
+        if (active) renderTrendChart("trendSvg", "trendTooltip", active, true);
+        renderScatterChart();
+      }
+
+      function statusPillClass(st) {
+        if (st === "Meletup") return "pill pill-meletup";
+        if (st === "Blue Ocean") return "pill pill-blue";
+        if (st === "Stabil") return "pill pill-stabil";
+        return "pill pill-naik";
+      }
+
+      function compPillClass(c) {
+        if (c === "Rendah") return "pill comp-rendah";
+        if (c === "Tinggi") return "pill comp-tinggi";
+        return "pill comp-sederhana";
+      }
+
+      function renderResults() {
+        var list = state.analyzed;
+        document.getElementById("resultsHeading").textContent = "Hasil Analisis Produk Viral Malaysia (" + list.length + " Produk)";
+        var container = document.getElementById("resultsContainer");
+
+        if (state.viewMode === "grid") {
+          container.innerHTML = '<div class="product-grid">' + list.map(function (p) {
+            var isCmp = state.compareIds.indexOf(p.id) !== -1;
+            return '<article class="card product-card">' +
+              '<div class="p-hero-dark">' +
+                '<div class="p-top">' +
+                  '<div class="p-badges">' +
+                    '<span class="' + statusPillClass(p.status) + '">' + esc(p.status) + '</span>' +
+                    '<span class="pill pill-cat">' + esc(p.categoryLabel) + '</span>' +
+                    (p.sourceType === "live-ai" ? '<span class="pill pill-ai">✨ Live AI</span>' : "") +
+                  '</div>' +
+                  '<div class="p-score-circle" title="Skor Viral Gabungan">' +
+                    '<strong>' + p.trendScore + '</strong><span>SKOR</span>' +
+                  '</div>' +
+                '</div>' +
+                '<h3 class="p-title" data-inspect="' + esc(p.id) + '">' + esc(p.name) + '</h3>' +
+                '<p class="p-sub">' + esc(p.subtitle) + '</p>' +
+                '<div class="p-growth">▲ +' + p.growth30dPct + '% lonjakan 30 hari</div>' +
+              '</div>' +
+              '<div class="p-cream-body">' +
+                '<div>' +
+                  '<div class="match-box">' +
+                    '<div class="match-row"><span>Kesesuaian Kriteria Anda</span><span class="mono" style="color:#b85a1c;">' + p.matchScore + '% Padan</span></div>' +
+                    '<div class="progress-track"><div class="progress-fill" style="width:' + p.matchScore + '%;"></div></div>' +
+                    '<div class="reasons">' + p.matchReasons.slice(0, 2).map(function (r) {
+                      return '<span class="reason-tag">✓ ' + esc(r) + '</span>';
+                    }).join("") + '</div>' +
+                  '</div>' +
+                  '<div class="mini-signals">' +
+                    '<div class="mini-sig"><div class="ms-lbl" style="color:#9e680c;">Google</div><div class="ms-val">' + p.signals.googleScore + '</div></div>' +
+                    '<div class="mini-sig"><div class="ms-lbl" style="color:#b8491b;">TikTok</div><div class="ms-val">' + p.signals.tiktokScore + '</div></div>' +
+                    '<div class="mini-sig"><div class="ms-lbl" style="color:#5c4d41;">Shopee MY</div><div class="ms-val">' + p.signals.shopeeScore + '</div></div>' +
+                  '</div>' +
+                  '<div class="fin-box">' +
+                    '<div class="fin-col"><div class="fin-lbl">Harga Pasaran</div><div class="fin-val">RM ' + p.sellingPriceRM.toFixed(0) + '</div></div>' +
+                    '<div class="fin-col"><div class="fin-lbl">Untung / Unit</div><div class="fin-val" style="color:#236c3e;">+RM ' + p.profitPerUnitRM.toFixed(1) + '</div></div>' +
+                    '<div class="fin-col"><div class="fin-lbl">Margin</div><div class="fin-val" style="color:#236c3e;">' + p.marginPct + '%</div></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="p-foot">' +
+                  '<div class="p-meta-row">' +
+                    '<span>Modal min: <strong class="mono" style="color:#231c18;">RM ' + p.minCapitalRM.toLocaleString("ms-MY") + '</strong></span>' +
+                    '<span class="' + compPillClass(p.competition) + '">Saingan ' + esc(p.competition) + '</span>' +
+                  '</div>' +
+                  '<div class="p-actions">' +
+                    '<button type="button" class="btn-inspect" data-inspect="' + esc(p.id) + '">Analisis Penuh ↗</button>' +
+                    '<button type="button" class="btn-sub" data-focus="' + esc(p.id) + '">Graf</button>' +
+                    '<button type="button" class="btn-sub' + (isCmp ? " compared" : "") + '" data-cmp="' + esc(p.id) + '" title="Banding produk">⚖</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</article>';
+          }).join("") + '</div>';
+        } else {
+          container.innerHTML = '<div class="card table-wrap"><table class="data-table">' +
+            '<thead><tr>' +
+              '<th>Produk &amp; Kategori</th><th style="text-align:center;">Padanan</th><th style="text-align:center;">Skor Viral</th>' +
+              '<th style="text-align:center;">Lonjakan 30H</th><th style="text-align:center;">G / TT / SH</th>' +
+              '<th style="text-align:right;">Harga / Untung</th><th style="text-align:center;">Margin</th><th style="text-align:center;">Saingan</th><th style="text-align:right;">Tindakan</th>' +
+            '</tr></thead><tbody>' + list.map(function (p) {
+              var isCmp = state.compareIds.indexOf(p.id) !== -1;
+              return '<tr>' +
+                '<td><strong style="cursor:pointer;" data-inspect="' + esc(p.id) + '">' + esc(p.name) + '</strong><div style="font-size:11px;color:#6c5e53;margin-top:2px;">' + esc(p.categoryLabel) + ' • Modal min RM ' + p.minCapitalRM.toLocaleString("ms-MY") + '</div></td>' +
+                '<td style="text-align:center;"><span class="pill pill-naik mono">' + p.matchScore + '%</span></td>' +
+                '<td style="text-align:center;" class="mono"><strong>' + p.trendScore + '</strong></td>' +
+                '<td style="text-align:center;color:#236c3e;font-weight:800;" class="mono">+' + p.growth30dPct + '%</td>' +
+                '<td style="text-align:center;" class="mono"><span style="color:#9e680c;">' + p.signals.googleScore + '</span> / <span style="color:#b8491b;">' + p.signals.tiktokScore + '</span> / <span style="color:#5c4d41;">' + p.signals.shopeeScore + '</span></td>' +
+                '<td style="text-align:right;" class="mono"><strong>RM ' + p.sellingPriceRM.toFixed(0) + '</strong><div style="font-size:11px;color:#236c3e;">+RM ' + p.profitPerUnitRM.toFixed(1) + '</div></td>' +
+                '<td style="text-align:center;color:#236c3e;font-weight:800;" class="mono">' + p.marginPct + '%</td>' +
+                '<td style="text-align:center;"><span class="' + compPillClass(p.competition) + '">' + esc(p.competition) + '</span></td>' +
+                '<td style="text-align:right;white-space:nowrap;">' +
+                  '<button type="button" class="btn-sub' + (isCmp ? " compared" : "") + '" data-cmp="' + esc(p.id) + '" style="padding:5px 8px;margin-right:4px;">⚖</button>' +
+                  '<button type="button" class="btn-inspect" data-inspect="' + esc(p.id) + '" style="padding:6px 11px;font-size:11.5px;">Detail ↗</button>' +
+                '</td>' +
+              '</tr>';
+            }).join("") + '</tbody></table></div>';
+        }
+
+        container.querySelectorAll("[data-inspect]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            var id = el.getAttribute("data-inspect");
+            var p = state.analyzed.find(function (x) { return x.id === id; });
+            if (p) openDetailModal(p);
+          });
+        });
+        container.querySelectorAll("[data-focus]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            state.focusedId = el.getAttribute("data-focus");
+            renderCharts();
+            document.getElementById("trendSvg").scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+        container.querySelectorAll("[data-cmp]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            toggleCompare(el.getAttribute("data-cmp"));
+          });
+        });
+      }
+
+      function toggleCompare(id) {
+        var idx = state.compareIds.indexOf(id);
+        if (idx !== -1) state.compareIds.splice(idx, 1);
+        else {
+          if (state.compareIds.length >= 3) state.compareIds.shift();
+          state.compareIds.push(id);
+        }
+        renderHeaderStatus();
+        renderResults();
+      }
+
+      // Product Detail Modal + Interactive Profit Calculator
+      function openDetailModal(p) {
+        document.getElementById("dBadges").innerHTML =
+          '<span class="badge-etrends">' + esc(p.categoryLabel) + '</span>' +
+          '<span class="badge-my">' + esc(p.status) + ' • +' + p.growth30dPct + '% (30H)</span>' +
+          '<span class="badge-my mono" style="color:#6ee7b7;">Padanan ' + p.matchScore + '%</span>';
+        document.getElementById("dTitle").textContent = p.name;
+        document.getElementById("dSub").textContent = p.subtitle;
+
+        document.getElementById("detailBody").innerHTML =
+          '<div class="detail-top-grid">' +
+            '<div class="card" style="padding:15px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;font-weight:800;">' +
+                '<span class="display" style="color:#fbc855;font-size:14px;">Graf Lonjakan 30 Hari</span><span class="mono" style="color:#f5b73b;">Skor Viral: ' + p.trendScore + '/100</span>' +
+              '</div>' +
+              '<div class="svg-wrap"><svg id="detailSvg" viewBox="0 0 640 245" style="width:100%;height:auto;display:block;"></svg><div id="detailTip" class="chart-tooltip"></div></div>' +
+            '</div>' +
+            '<div class="calc-box">' +
+              '<h4>🧮 Simulasi Untung Vendor (RM)</h4>' +
+              '<div class="calc-grid-2">' +
+                '<div><label style="font-size:11px;font-weight:700;color:#5c4d41;">Harga Jual (RM)</label><input id="cSell" class="input mono" type="number" min="1" step="1" value="' + p.sellingPriceRM + '" style="padding:7px 9px;margin-top:3px;" /></div>' +
+                '<div><label style="font-size:11px;font-weight:700;color:#5c4d41;">Kos Pembekal (RM)</label><input id="cCost" class="input mono" type="number" min="0" step="0.5" value="' + p.costPriceRM + '" style="padding:7px 9px;margin-top:3px;" /></div>' +
+              '</div>' +
+              '<div style="margin-bottom:8px;">' +
+                '<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;"><span>Caj Platform &amp; Iklan</span><span id="cFeeLbl" class="mono">14%</span></div>' +
+                '<input id="cFee" type="range" min="5" max="35" value="14" style="width:100%;accent-color:#d48c1a;" />' +
+              '</div>' +
+              '<div>' +
+                '<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;"><span>Sasaran Jualan / Bulan</span><span id="cQtyLbl" class="mono">120 unit</span></div>' +
+                '<input id="cQty" type="range" min="20" max="1000" step="10" value="120" style="width:100%;accent-color:#d96b38;" />' +
+              '</div>' +
+              '<div class="calc-result">' +
+                '<div class="calc-result-row"><span style="color:#b0a296;">Untung Bersih / Unit</span><strong id="cNetUnit" class="mono" style="color:#7ed096;font-size:14px;"></strong></div>' +
+                '<div class="calc-result-row"><span style="font-weight:700;">Anggaran Untung Bulanan</span><strong id="cNetMonth" class="mono" style="color:#fbc855;font-size:16px;"></strong></div>' +
+                '<div id="cRevMonth" class="mono" style="text-align:right;font-size:10.5px;color:#b0a296;margin-top:4px;"></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="signals-2x2">' +
+            '<div class="sig-card">' +
+              '<h5 style="color:#8f5d0a;"><span>📈 Google Trends MY</span><span class="mono">' + p.signals.googleScore + '/100</span></h5>' +
+              '<p>' + esc(p.signals.googleGrowthText) + '</p>' +
+              '<div class="kw-list">' + p.signals.googleKeywords.map(function (k) { return '<span class="kw-tag">' + esc(k) + '</span>'; }).join("") + '</div>' +
+            '</div>' +
+            '<div class="sig-card">' +
+              '<h5 style="color:#a84118;"><span>🎬 TikTok / TikTok Shop MY</span><span class="mono">' + p.signals.tiktokScore + '/100</span></h5>' +
+              '<p><strong>' + esc(p.signals.tiktokMonthlyViews) + '</strong> • ' + esc(p.signals.tiktokContentAngle) + '</p>' +
+              '<div class="kw-list">' + p.signals.tiktokHashtags.map(function (k) { return '<span class="kw-tag">' + esc(k) + '</span>'; }).join("") + '</div>' +
+            '</div>' +
+            '<div class="sig-card">' +
+              '<h5 style="color:#6d4710;"><span>🛍 Shopee Malaysia</span><span class="mono">' + p.signals.shopeeScore + '/100</span></h5>' +
+              '<p>Jualan: <strong>' + esc(p.signals.shopeeMonthlySales) + '</strong> • Rating: <strong>★ ' + p.signals.shopeeAvgRating + '</strong> • Penjual aktif: <strong>~' + p.signals.shopeeActiveSellers + '</strong></p>' +
+            '</div>' +
+            '<div class="sig-card">' +
+              '<h5 style="color:#231c18;"><span>🌐 Sentimen Internet &amp; Media</span><span class="mono">' + p.signals.webScore + '/100</span></h5>' +
+              '<p>' + esc(p.signals.webBuzzSummary) + '</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="signals-2x2">' +
+            '<div class="playbook-card"><h5>✅ Kenapa Produk Ini Tengah Viral?</h5><p>' + esc(p.whyViral) + '</p></div>' +
+            '<div class="playbook-card"><h5>💡 Sudut Pemasaran Disyorkan</h5><p>' + esc(p.marketingAngle) + '</p></div>' +
+            '<div class="playbook-card"><h5>📦 Tip Sumber Pembekal &amp; Modal</h5><p>' + esc(p.supplierTip) + '</p></div>' +
+            '<div class="playbook-card warn"><h5 style="color:#8f3112;">⚠ Risiko &amp; Perkara Perlu Diawasi</h5><p style="color:#6e2b14;">' + esc(p.riskWarning) + '</p></div>' +
+          '</div>';
+
+        renderTrendChart("detailSvg", "detailTip", p, false);
+
+        var updateCalc = function () {
+          var s = Number(document.getElementById("cSell").value) || 0;
+          var co = Number(document.getElementById("cCost").value) || 0;
+          var fee = Number(document.getElementById("cFee").value) || 0;
+          var qty = Number(document.getElementById("cQty").value) || 0;
+          var feeRM = (s * fee) / 100;
+          var netUnit = s - co - feeRM;
+          var netMargin = s > 0 ? Math.round((netUnit / s) * 100) : 0;
+          document.getElementById("cFeeLbl").textContent = fee + "% (RM " + feeRM.toFixed(2) + ")";
+          document.getElementById("cQtyLbl").textContent = qty + " unit";
+          var nuEl = document.getElementById("cNetUnit");
+          nuEl.textContent = "RM " + netUnit.toFixed(2) + " (" + netMargin + "%)";
+          nuEl.style.color = netUnit >= 0 ? "#7ed096" : "#f08a5d";
+          document.getElementById("cNetMonth").textContent = "RM " + Math.round(netUnit * qty).toLocaleString("ms-MY");
+          document.getElementById("cRevMonth").textContent = "Jualan kasar: RM " + Math.round(s * qty).toLocaleString("ms-MY") + "/bln";
+        };
+        ["cSell","cCost","cFee","cQty"].forEach(function (id) {
+          document.getElementById(id).addEventListener("input", updateCalc);
+        });
+        updateCalc();
+        document.getElementById("detailModal").classList.add("open");
+      }
+
+      function openCompareModal() {
+        var list = state.analyzed.filter(function (p) { return state.compareIds.indexOf(p.id) !== -1; });
+        var body = document.getElementById("compareBody");
+        if (!list.length) {
+          body.innerHTML = '<p style="text-align:center;color:#64748b;padding:24px;">Tiada produk dipilih untuk dibandingkan.</p>';
+        } else {
+          body.innerHTML = '<div class="table-wrap"><table class="data-table">' +
+            '<thead><tr><th>Metrik Penilaian</th>' + list.map(function (p) {
+              return '<th><div style="display:flex;justify-content:space-between;gap:8px;text-transform:none;font-size:13px;color:#fbc855;"><span>' + esc(p.name) + '</span><button type="button" class="btn-ghost" data-rm-cmp="' + esc(p.id) + '" style="padding:2px 8px;font-size:11px;">✕</button></div></th>';
+            }).join("") + '</tr></thead><tbody>' +
+            '<tr><td><strong>Padanan Kriteria</strong></td>' + list.map(function (p) { return '<td class="mono" style="color:#b85a1c;font-weight:800;">' + p.matchScore + '%</td>'; }).join("") + '</tr>' +
+            '<tr><td><strong>Skor Viral / 30H</strong></td>' + list.map(function (p) { return '<td class="mono"><strong>' + p.trendScore + '/100</strong> <span style="color:#236c3e;">(+' + p.growth30dPct + '%)</span></td>'; }).join("") + '</tr>' +
+            '<tr><td><strong>Harga / Kos / Untung</strong></td>' + list.map(function (p) { return '<td class="mono">RM ' + p.sellingPriceRM.toFixed(0) + ' / RM ' + p.costPriceRM.toFixed(1) + '<div style="color:#236c3e;font-weight:800;">+RM ' + p.profitPerUnitRM.toFixed(2) + ' (' + p.marginPct + '%)</div></td>'; }).join("") + '</tr>' +
+            '<tr><td><strong>Modal Minimum</strong></td>' + list.map(function (p) { return '<td class="mono"><strong>RM ' + p.minCapitalRM.toLocaleString("ms-MY") + '</strong></td>'; }).join("") + '</tr>' +
+            '<tr><td><strong>Tahap Persaingan</strong></td>' + list.map(function (p) { return '<td><span class="' + compPillClass(p.competition) + '">' + esc(p.competition) + '</span></td>'; }).join("") + '</tr>' +
+            '<tr><td><strong>G / TT / SH</strong></td>' + list.map(function (p) { return '<td class="mono">G: ' + p.signals.googleScore + ' • TT: ' + p.signals.tiktokScore + ' • SH: ' + p.signals.shopeeScore + '</td>'; }).join("") + '</tr>' +
+            '<tr><td><strong>Sudut Pemasaran</strong></td>' + list.map(function (p) { return '<td style="color:#475569;line-height:1.5;">' + esc(p.marketingAngle) + '</td>'; }).join("") + '</tr>' +
+            '<tr><td><strong>Risiko Utama</strong></td>' + list.map(function (p) { return '<td style="color:#92400e;line-height:1.5;">' + esc(p.riskWarning) + '</td>'; }).join("") + '</tr>' +
+          '</tbody></table></div>';
+
+          body.querySelectorAll("[data-rm-cmp]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              toggleCompare(btn.getAttribute("data-rm-cmp"));
+              openCompareModal();
+            });
+          });
+        }
+        document.getElementById("compareModal").classList.add("open");
+      }
+
+      function syncFormFromState() {
+        var c = state.criteria;
+        document.getElementById("fKeyword").value = c.keyword;
+        document.getElementById("fCategory").value = c.category;
+        document.getElementById("fModel").value = c.businessModel;
+        document.getElementById("fCompetition").value = c.competitionPref;
+        document.getElementById("fAudience").value = c.audience;
+        document.getElementById("fMargin").value = String(c.minMarginPct);
+        document.getElementById("marginLabel").textContent = c.minMarginPct + "%+";
+
+        document.querySelectorAll("#budgetGroup .budget-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-budget") === c.budget);
+        });
+        document.querySelectorAll("#platformGroup .platform-btn").forEach(function (b) {
+          var pid = b.getAttribute("data-platform");
+          b.classList.toggle("active", c.platforms.indexOf(pid) !== -1);
+        });
+      }
+
+      function readFormToState() {
+        state.criteria.keyword = document.getElementById("fKeyword").value;
+        state.criteria.category = document.getElementById("fCategory").value;
+        state.criteria.businessModel = document.getElementById("fModel").value;
+        state.criteria.competitionPref = document.getElementById("fCompetition").value;
+        state.criteria.audience = document.getElementById("fAudience").value;
+        state.criteria.minMarginPct = Number(document.getElementById("fMargin").value) || 35;
+      }
+
+      function renderAll() {
+        computeProducts();
+        renderHeaderStatus();
+        renderKpis();
+        renderCharts();
+        renderResults();
+      }
+
+      function triggerAnalyze() {
+        readFormToState();
+        var btn = document.getElementById("btnAnalyze");
+        btn.disabled = true;
+        btn.textContent = "⏳ Menganalisis Pasaran...";
+        Promise.all([fetchLiveGoogleTrends(), runGeminiLive()]).finally(function () {
+          btn.disabled = false;
+          btn.textContent = "✨ Analisis Produk Viral";
+          renderAll();
+        });
+      }
+
+      function exportCsv() {
+        var headers = ["Nama Produk","Kategori","Status","Padanan (%)","Skor Viral","Lonjakan 30H (%)","Google","TikTok","Shopee MY","Harga (RM)","Kos (RM)","Untung/Unit (RM)","Margin (%)","Modal Min (RM)","Persaingan"];
+        var rows = state.analyzed.map(function (p) {
+          return ['"' + p.name.replace(/"/g, '""') + '"', '"' + p.categoryLabel + '"', p.status, p.matchScore, p.trendScore, p.growth30dPct,
+            p.signals.googleScore, p.signals.tiktokScore, p.signals.shopeeScore, p.sellingPriceRM.toFixed(2), p.costPriceRM.toFixed(2),
+            p.profitPerUnitRM.toFixed(2), p.marginPct, p.minCapitalRM, p.competition].join(",");
+        });
+        var blob = new Blob([[headers.join(",")].concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "NIAGIX-eTrends-Laporan-" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      // Bind Events
+      document.getElementById("criteriaForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        triggerAnalyze();
+      });
+
+      document.getElementById("fMargin").addEventListener("input", function (e) {
+        document.getElementById("marginLabel").textContent = e.target.value + "%+";
+      });
+
+      document.querySelectorAll("#budgetGroup .budget-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.criteria.budget = btn.getAttribute("data-budget");
+          syncFormFromState();
+        });
+      });
+
+      document.querySelectorAll("#platformGroup .platform-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var pid = btn.getAttribute("data-platform");
+          var idx = state.criteria.platforms.indexOf(pid);
+          if (idx !== -1) {
+            if (state.criteria.platforms.length === 1) return;
+            state.criteria.platforms.splice(idx, 1);
+          } else {
+            state.criteria.platforms.push(pid);
+          }
+          syncFormFromState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var p = btn.getAttribute("data-preset");
+          state.criteria.keyword = "";
+          if (p === "dropship") {
+            state.criteria.budget = "mikro"; state.criteria.businessModel = "dropship"; state.criteria.minMarginPct = 30; state.criteria.competitionPref = "semua"; state.criteria.category = "semua";
+          } else if (p === "blueocean") {
+            state.criteria.budget = "permulaan"; state.criteria.businessModel = "borong"; state.criteria.minMarginPct = 55; state.criteria.competitionPref = "Rendah"; state.criteria.category = "semua";
+          } else if (p === "oem") {
+            state.criteria.budget = "sederhana"; state.criteria.businessModel = "oem"; state.criteria.minMarginPct = 60; state.criteria.competitionPref = "semua"; state.criteria.category = "kecantikan";
+          }
+          syncFormFromState();
+          triggerAnalyze();
+        });
+      });
+
+      document.getElementById("btnReset").addEventListener("click", function () {
+        state.criteria = { keyword: "", category: "semua", budget: "permulaan", businessModel: "borong", minMarginPct: 35, competitionPref: "semua", platforms: ["google","tiktok","shopee","web"], audience: "semua" };
+        syncFormFromState();
+        renderAll();
+      });
+
+      document.getElementById("chartProductSelect").addEventListener("change", function (e) {
+        state.focusedId = e.target.value;
+        renderCharts();
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", function (e) {
+        state.sortBy = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("viewGridBtn").addEventListener("click", function () {
+        state.viewMode = "grid";
+        document.getElementById("viewGridBtn").classList.add("active");
+        document.getElementById("viewTableBtn").classList.remove("active");
+        renderResults();
+      });
+      document.getElementById("viewTableBtn").addEventListener("click", function () {
+        state.viewMode = "table";
+        document.getElementById("viewTableBtn").classList.add("active");
+        document.getElementById("viewGridBtn").classList.remove("active");
+        renderResults();
+      });
+
+      document.getElementById("btnCompareOpen").addEventListener("click", openCompareModal);
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+      var openApiModal = function () {
+        document.getElementById("apiLiveGoogle").checked = state.api.enableLiveGoogleTrends;
+        document.getElementById("apiGeminiKey").value = state.api.geminiApiKey;
+        document.getElementById("apiModal").classList.add("open");
+      };
+      document.getElementById("btnApiOpen").addEventListener("click", openApiModal);
+      document.getElementById("modePill").addEventListener("click", openApiModal);
+
+      document.getElementById("btnSaveApi").addEventListener("click", function () {
+        state.api.enableLiveGoogleTrends = document.getElementById("apiLiveGoogle").checked;
+        state.api.geminiApiKey = document.getElementById("apiGeminiKey").value.trim();
+        try {
+          localStorage.setItem("niagix_etrends_standalone_api", JSON.stringify(state.api));
+        } catch (e) {}
+        document.getElementById("apiModal").classList.remove("open");
+        triggerAnalyze();
+      });
+
+      document.querySelectorAll("[data-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+        });
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(function (bg) {
+        bg.addEventListener("click", function (e) {
+          if (e.target === bg) bg.classList.remove("open");
+        });
+      });
+
+      // Boot
+      syncFormFromState();
+      renderTicker();
+      renderAll();
+      fetchLiveGoogleTrends();
+    })();
+  </script>
+</body>
+</html>
