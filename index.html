@@ -39,7 +39,11 @@
       --shadow-soft: 0 10px 24px rgba(10, 6, 2, 0.28);
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #5b4a3e transparent; }
+    ::-webkit-scrollbar { width: 7px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #5b4a3e; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
     html, body {
       margin: 0;
       padding: 0;
@@ -1361,6 +1365,7 @@
               <option value="kesihatan">Kesihatan &amp; Wellness</option>
               <option value="bayi">Ibu &amp; Bayi</option>
               <option value="haiwan">Haiwan Peliharaan</option>
+              <option value="automotif">Automotif &amp; Aksesori Kereta</option>
             </select>
           </div>
 
@@ -1938,6 +1943,46 @@
           supplierTip: "Guna botol kaca bertutup kedap induksi (induction seal) supaya minyak tidak bocor semasa pos.",
           riskWarning: "Kebocoran minyak punca #1 tuntutan refund — wajib bungkus dengan inflatable air-column wrap.",
           tags: ["makanan","sambal","chili-oil","modal-rendah","repeat-order"]
+        },
+        {
+          id: "my-car-vacuum",
+          name: "Vakum Mini Kereta Tanpa Wayar 2-in-1 (Sedut + Blower 15000Pa)",
+          subtitle: "Pembersih kompak motor brushless untuk habuk celah kerusi kereta, karpet & papan pemuka",
+          category: "automotif", categoryLabel: "Automotif & Kereta", status: "Naik Pantas", sourceType: "curated",
+          sellingPriceRM: 65, costPriceRM: 24, minCapitalRM: 500, estimatedMonthlyDemand: 14200, growth30dPct: 195,
+          competition: "Sederhana", suitableModels: ["dropship","borong","oem"], targetAudiences: ["milenial","keluarga"],
+          signals: {
+            googleScore: 84, googleKeywords: ["vakum mini kereta kuat","car vacuum wireless shopee","aksesori kereta viral"], googleGrowthText: "+195% carian pemilik kereta di Malaysia",
+            tiktokScore: 90, tiktokHashtags: ["#AksesoriKereta","#CuciKeretaDIY","#KeretaMalaysia"], tiktokMonthlyViews: "11.6M tontonan", tiktokContentAngle: "Demo sedut pasir & serpihan biskut di celah seat kereta dalam 10 saat",
+            shopeeScore: 91, shopeeMonthlySales: "9,800+ unit/bln", shopeeAvgRating: 4.8, shopeeActiveSellers: 145,
+            webScore: 78, webBuzzSummary: "Permintaan gajet penjagaan dalaman kereta sentiasa tinggi di kalangan pemandu harian Malaysia."
+          },
+          trendHistory: buildHistory(42,84,38,90,48,91,1.25),
+          whyViral: "Demo visual sedutan kuat sangat mudah viral di TikTok; sesuai untuk semua pemilik kereta sebagai keperluan harian.",
+          marketingAngle: "Sertakan 2 penapis HEPA tambahan percuma dan tunjuk demo sedut habuk sebenar dalam kereta.",
+          supplierTip: "Pilih versi motor brushless dengan pengecas USB-C supaya tahan lama dan rating kedai kekal tinggi.",
+          riskWarning: "Elakkan model murah sedutan lemah yang sering menerima ulasan negatif.",
+          tags: ["kereta","automotif","vakum","aksesori kereta","gajet kereta"]
+        },
+        {
+          id: "my-car-sunshade",
+          name: "Payung Sunshade Cermin Depan Kereta Lipat (Penebat UV Titanium)",
+          subtitle: "Turunkan suhu kabin kereta sehingga 15°C ketika parkir di bawah matahari terik Malaysia",
+          category: "automotif", categoryLabel: "Automotif & Kereta", status: "Meletup", sourceType: "curated",
+          sellingPriceRM: 35, costPriceRM: 11.5, minCapitalRM: 350, estimatedMonthlyDemand: 22400, growth30dPct: 260,
+          competition: "Sederhana", suitableModels: ["dropship","borong"], targetAudiences: ["milenial","keluarga","genz"],
+          signals: {
+            googleScore: 88, googleKeywords: ["payung cermin kereta","car sunshade umbrella malaysia","pelindung panas kereta"], googleGrowthText: "+260% lonjakan carian musim cuaca panas MY",
+            tiktokScore: 93, tiktokHashtags: ["#BarangKeretaWajib","#CuacaPanasMY","#MyviBezzaMY"], tiktokMonthlyViews: "16.4M tontonan", tiktokContentAngle: "Ukur suhu dashboard dengan termometer laser sebelum & selepas pasang payung sunshade",
+            shopeeScore: 94, shopeeMonthlySales: "16,500+ unit/bln", shopeeAvgRating: 4.9, shopeeActiveSellers: 180,
+            webScore: 81, webBuzzSummary: "Cuaca panas terik Malaysia menjadikan pelindung cermin lipat ala payung produk wajib pemandu."
+          },
+          trendHistory: buildHistory(36,88,33,93,42,94,1.35),
+          whyViral: "Harga mampu milik bawah RM40, pembelian impulsif tinggi, dan saiz universal muat hampir semua kereta popular MY (Myvi, Bezza, Axia, Proton, Honda).",
+          marketingAngle: "Buat video buka & lipat dalam 3 saat (jauh lebih kemas daripada sunshade aluminium lama) + ujian termometer.",
+          supplierTip: "Pilih batang pemegang silikon fleksibel (bendable shaft) supaya tidak mencalarkan skrin atau dashboard kereta.",
+          riskWarning: "Sediakan 2 pilihan saiz (Standard Sedan/Hatchback & Besar SUV/MPV) dengan carta model kereta Malaysia.",
+          tags: ["kereta","automotif","sunshade","payung kereta","aksesori kereta"]
         }
       ];
 
@@ -2086,6 +2131,15 @@
 
       function computeProducts() {
         var c = state.criteria;
+        var kw = c.keyword.trim().toLowerCase();
+
+        // Jika Live AI berjaya mengembalikan produk khusus untuk carian kata kunci, utamakan produk Live AI sahaja!
+        if (state.liveAiProducts.length > 0 && kw) {
+          state.analyzed = sortProducts(state.liveAiProducts.map(function (p) { return analyzeProduct(p, c); }), state.sortBy);
+          state.focusedId = state.analyzed[0] ? state.analyzed[0].id : null;
+          return;
+        }
+
         var pool = state.liveAiProducts.concat(CURATED_PRODUCTS);
 
         if (c.category !== "semua") {
@@ -2093,17 +2147,24 @@
           if (catM.length) pool = catM;
         }
 
-        var kw = c.keyword.trim().toLowerCase();
         if (kw) {
           var terms = kw.split(/\s+/).filter(Boolean);
           var kwM = pool.filter(function (p) {
             if (p.sourceType === "live-ai") return true;
-            var hay = [p.name, p.subtitle, p.categoryLabel, p.whyViral]
-              .concat(p.tags, p.signals.googleKeywords, p.signals.tiktokHashtags)
+            var hay = [p.name, p.categoryLabel]
+              .concat(p.tags, p.signals.googleKeywords)
               .join(" ").toLowerCase();
-            return terms.some(function (t) { return hay.indexOf(t) !== -1; });
+            return terms.every(function (t) { return hay.indexOf(t) !== -1; });
           });
-          if (kwM.length) pool = kwM;
+          if (kwM.length) {
+            pool = kwM;
+          } else {
+            var softM = pool.filter(function (p) {
+              var hay = [p.name, p.categoryLabel].concat(p.tags).join(" ").toLowerCase();
+              return terms.some(function (t) { return hay.indexOf(t) !== -1; });
+            });
+            if (softM.length) pool = softM;
+          }
         }
 
         state.analyzed = sortProducts(pool.map(function (p) { return analyzeProduct(p, c); }), state.sortBy);
@@ -2177,7 +2238,7 @@
       }
 
       function normalizeLiveProducts(arr) {
-        var catMap = { kecantikan: "Kecantikan & Skincare", makanan: "Makanan & Minuman", fesyen: "Fesyen & Muslimah", gajet: "Gajet & Aksesori", rumah: "Rumah & Dapur", kesihatan: "Kesihatan & Wellness", bayi: "Ibu & Bayi", haiwan: "Haiwan Peliharaan" };
+        var catMap = { kecantikan: "Kecantikan & Skincare", makanan: "Makanan & Minuman", fesyen: "Fesyen & Muslimah", gajet: "Gajet & Aksesori", rumah: "Rumah & Dapur", kesihatan: "Kesihatan & Wellness", bayi: "Ibu & Bayi", haiwan: "Haiwan Peliharaan", automotif: "Automotif & Kereta" };
         return arr.slice(0, 6).map(function (r, idx) {
           var cat = catMap[r.category] ? r.category : "gajet";
           var sell = Math.max(5, Number(r.sellingPriceRM) || 49);
@@ -2279,7 +2340,7 @@
         });
 
         var callPrimary = function () {
-          return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+          return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
             body: payload
@@ -2287,7 +2348,7 @@
         };
 
         var callVertexFallback = function () {
-          return fetch("https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
+          return fetch("https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: payload
