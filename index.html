@@ -1564,8 +1564,14 @@
         </div>
 
         <div class="playbook-card" style="background:#fcf4e0;border-color:#dfb96c;">
-          <h5>2. Gemini API Key (Live Web + TikTok + Shopee AI Research)</h5>
-          <p style="margin-bottom:8px;">Bila dimasukkan, sistem memanggil <strong>Gemini 2.5 Flash + Google Search Grounding</strong> terus dari pelayar untuk mengimbas produk viral terkini di Malaysia mengikut kriteria anda.</p>
+          <h5>2. URL Proxy Cloudflare Worker (Disyorkan — Untuk Semua Pengguna Terus Connect)</h5>
+          <p style="margin-bottom:8px;">Masukkan URL Worker anda (cth: <code>https://niagix-etrends-api.namaanda.workers.dev</code>) supaya pengguna GitHub Pages terus dapat Live AI &amp; Google Trends tanpa kunci API terdedah.</p>
+          <input id="apiProxyUrl" class="input mono" type="url" placeholder="https://niagix-etrends-api.xxxx.workers.dev" style="font-size:12px;" />
+        </div>
+
+        <div class="playbook-card">
+          <h5>3. Gemini API Key Langsung (Pilihan — Untuk Ujian Tempatan Sahaja)</h5>
+          <p style="margin-bottom:8px;">Jika tiada URL Proxy di atas, anda boleh tampal kunci Gemini terus di sini untuk kegunaan peribadi di pelayar ini.</p>
           <input id="apiGeminiKey" class="input mono" type="password" placeholder="AQ... atau AIzaSy... (Pilihan — kosongkan untuk Mod Demo)" style="font-size:12px;" />
         </div>
 
@@ -1935,6 +1941,9 @@
         }
       ];
 
+      // KONFIGURASI PROXY CLOUDFLARE WORKER (Aktif secara automatik untuk semua pengguna!)
+      var DEFAULT_PROXY_URL = "https://niagix-etrends-api.niagix-ecommerce.workers.dev";
+
       // State
       var state = {
         criteria: {
@@ -1949,6 +1958,7 @@
         },
         api: {
           enableLiveGoogleTrends: true,
+          proxyUrl: DEFAULT_PROXY_URL,
           geminiApiKey: ""
         },
         liveTrends: FALLBACK_TRENDS.slice(),
@@ -1968,6 +1978,7 @@
         if (savedApi) {
           var parsedApi = JSON.parse(savedApi);
           state.api.enableLiveGoogleTrends = parsedApi.enableLiveGoogleTrends !== false;
+          state.api.proxyUrl = parsedApi.proxyUrl || DEFAULT_PROXY_URL;
           state.api.geminiApiKey = parsedApi.geminiApiKey || "";
         }
       } catch (e) {}
@@ -2101,7 +2112,11 @@
         }
       }
 
-      // Live Google Trends RSS (best-effort via rss2json CORS bridge)
+      function getCleanProxyBase() {
+        return String(state.api.proxyUrl || "").trim().replace(/\/+$/, "");
+      }
+
+      // Live Google Trends RSS (via Cloudflare Worker Proxy if configured, else rss2json fallback)
       function fetchLiveGoogleTrends() {
         if (!state.api.enableLiveGoogleTrends) {
           state.liveTrends = FALLBACK_TRENDS.slice();
@@ -2109,6 +2124,28 @@
           renderHeaderStatus();
           renderTicker();
           return Promise.resolve();
+        }
+        var proxyBase = getCleanProxyBase();
+        if (proxyBase) {
+          return fetch(proxyBase + "/trends")
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (json) {
+              if (json && Array.isArray(json.items) && json.items.length) {
+                state.liveTrends = json.items;
+                state.liveGoogleConnected = Boolean(json.isLiveConnected);
+              } else {
+                state.liveTrends = FALLBACK_TRENDS.slice();
+                state.liveGoogleConnected = false;
+              }
+            })
+            .catch(function () {
+              state.liveTrends = FALLBACK_TRENDS.slice();
+              state.liveGoogleConnected = false;
+            })
+            .finally(function () {
+              renderHeaderStatus();
+              renderTicker();
+            });
         }
         var url = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://trends.google.com/trending/rss?geo=MY");
         return fetch(url)
@@ -2139,9 +2176,88 @@
           });
       }
 
-      // Live Gemini AI Search Grounding directly from browser
+      function normalizeLiveProducts(arr) {
+        var catMap = { kecantikan: "Kecantikan & Skincare", makanan: "Makanan & Minuman", fesyen: "Fesyen & Muslimah", gajet: "Gajet & Aksesori", rumah: "Rumah & Dapur", kesihatan: "Kesihatan & Wellness", bayi: "Ibu & Bayi", haiwan: "Haiwan Peliharaan" };
+        return arr.slice(0, 6).map(function (r, idx) {
+          var cat = catMap[r.category] ? r.category : "gajet";
+          var sell = Math.max(5, Number(r.sellingPriceRM) || 49);
+          var cost = Math.min(sell * 0.85, Math.max(2, Number(r.costPriceRM) || Math.round(sell * 0.42)));
+          var gS = Math.min(100, Math.max(30, Number(r.googleScore) || 84));
+          var tS = Math.min(100, Math.max(30, Number(r.tiktokScore) || 90));
+          var sS = Math.min(100, Math.max(30, Number(r.shopeeScore) || 85));
+          return {
+            id: "live-ai-" + Date.now() + "-" + idx,
+            name: String(r.name || "Produk Viral MY"),
+            subtitle: String(r.subtitle || "Dikesan melalui analisis Live AI & Web Malaysia"),
+            category: cat,
+            categoryLabel: catMap[cat],
+            status: ["Meletup","Naik Pantas","Blue Ocean","Stabil"].indexOf(r.status) !== -1 ? r.status : "Naik Pantas",
+            sourceType: "live-ai",
+            sellingPriceRM: Number(sell.toFixed(2)),
+            costPriceRM: Number(cost.toFixed(2)),
+            minCapitalRM: Math.max(100, Number(r.minCapitalRM) || 500),
+            estimatedMonthlyDemand: Math.max(300, Number(r.estimatedMonthlyDemand) || 5000),
+            growth30dPct: Math.max(20, Number(r.growth30dPct) || 180),
+            competition: ["Rendah","Sederhana","Tinggi"].indexOf(r.competition) !== -1 ? r.competition : "Sederhana",
+            suitableModels: ["dropship","borong","oem"],
+            targetAudiences: ["genz","milenial","keluarga"],
+            signals: {
+              googleScore: gS,
+              googleKeywords: Array.isArray(r.googleKeywords) ? r.googleKeywords.slice(0, 4) : [String(r.name || "viral")],
+              googleGrowthText: String(r.googleGrowthText || "Lonjakan carian terkini Malaysia"),
+              tiktokScore: tS,
+              tiktokHashtags: Array.isArray(r.tiktokHashtags) ? r.tiktokHashtags.slice(0, 4) : ["#TikTokShopMY","#RacunTikTok"],
+              tiktokMonthlyViews: String(r.tiktokMonthlyViews || "5.4M tontonan"),
+              tiktokContentAngle: String(r.tiktokContentAngle || "Video demo penggunaan pantas 20 saat"),
+              shopeeScore: sS,
+              shopeeMonthlySales: String(r.shopeeMonthlySales || "3,200+ terjual/bln"),
+              shopeeAvgRating: Number(r.shopeeAvgRating) || 4.8,
+              shopeeActiveSellers: Number(r.shopeeActiveSellers) || 90,
+              webScore: Math.min(100, Math.max(35, Number(r.webScore) || 80)),
+              webBuzzSummary: String(r.webBuzzSummary || "Perbincangan aktif di media sosial & carian web Malaysia.")
+            },
+            trendHistory: buildHistory(Math.round(gS*0.4), gS, Math.round(tS*0.35), tS, Math.round(sS*0.45), sS, 1.35),
+            whyViral: String(r.whyViral || "Lonjakan permintaan organik di TikTok Shop & Shopee Malaysia."),
+            marketingAngle: String(r.marketingAngle || "Fokus pada video demo penyelesaian masalah & bundle bernilai tinggi."),
+            supplierTip: String(r.supplierTip || "Bandingkan pembekal borong tempatan / 1688 dan uji stok kecil dahulu."),
+            riskWarning: String(r.riskWarning || "Pantau perang harga pesaing & kualiti pembungkusan kurier."),
+            tags: Array.isArray(r.tags) ? r.tags : ["Live AI","Viral MY"]
+          };
+        });
+      }
+
+      // Live Gemini AI Search Grounding (via Cloudflare Worker Proxy OR direct key)
       function runGeminiLive() {
+        var proxyBase = getCleanProxyBase();
         var key = (state.api.geminiApiKey || "").trim();
+
+        if (proxyBase) {
+          return fetch(proxyBase + "/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ criteria: state.criteria })
+          })
+          .then(function (res) {
+            return res.json().then(function (d) {
+              if (!res.ok) throw new Error(d.error || ("HTTP " + res.status));
+              return d;
+            });
+          })
+          .then(function (data) {
+            if (!Array.isArray(data.products) || !data.products.length) {
+              throw new Error("Tiada produk dipulangkan oleh proxy.");
+            }
+            state.liveAiProducts = normalizeLiveProducts(data.products);
+            state.geminiUsed = state.liveAiProducts.length > 0;
+            showNotice("");
+          })
+          .catch(function (err) {
+            state.liveAiProducts = [];
+            state.geminiUsed = false;
+            showNotice("Proxy API tidak dapat disambung (" + err.message + "). Memaparkan analisis dataset pasaran Malaysia tempatan.");
+          });
+        }
+
         if (!key) {
           state.liveAiProducts = [];
           state.geminiUsed = false;
@@ -2195,53 +2311,7 @@
           var m = txt.match(/\[[\s\S]*\]/);
           if (!m) throw new Error("Format JSON tidak ditemui.");
           var arr = JSON.parse(m[0]);
-          var catMap = { kecantikan: "Kecantikan & Skincare", makanan: "Makanan & Minuman", fesyen: "Fesyen & Muslimah", gajet: "Gajet & Aksesori", rumah: "Rumah & Dapur", kesihatan: "Kesihatan & Wellness", bayi: "Ibu & Bayi", haiwan: "Haiwan Peliharaan" };
-          state.liveAiProducts = arr.slice(0, 6).map(function (r, idx) {
-            var cat = catMap[r.category] ? r.category : "gajet";
-            var sell = Math.max(5, Number(r.sellingPriceRM) || 49);
-            var cost = Math.min(sell * 0.85, Math.max(2, Number(r.costPriceRM) || Math.round(sell * 0.42)));
-            var gS = Math.min(100, Math.max(30, Number(r.googleScore) || 84));
-            var tS = Math.min(100, Math.max(30, Number(r.tiktokScore) || 90));
-            var sS = Math.min(100, Math.max(30, Number(r.shopeeScore) || 85));
-            return {
-              id: "live-ai-" + Date.now() + "-" + idx,
-              name: String(r.name || "Produk Viral MY"),
-              subtitle: String(r.subtitle || "Dikesan melalui analisis Live AI & Web Malaysia"),
-              category: cat,
-              categoryLabel: catMap[cat],
-              status: ["Meletup","Naik Pantas","Blue Ocean","Stabil"].indexOf(r.status) !== -1 ? r.status : "Naik Pantas",
-              sourceType: "live-ai",
-              sellingPriceRM: Number(sell.toFixed(2)),
-              costPriceRM: Number(cost.toFixed(2)),
-              minCapitalRM: Math.max(100, Number(r.minCapitalRM) || 500),
-              estimatedMonthlyDemand: Math.max(300, Number(r.estimatedMonthlyDemand) || 5000),
-              growth30dPct: Math.max(20, Number(r.growth30dPct) || 180),
-              competition: ["Rendah","Sederhana","Tinggi"].indexOf(r.competition) !== -1 ? r.competition : "Sederhana",
-              suitableModels: ["dropship","borong","oem"],
-              targetAudiences: ["genz","milenial","keluarga"],
-              signals: {
-                googleScore: gS,
-                googleKeywords: Array.isArray(r.googleKeywords) ? r.googleKeywords.slice(0, 4) : [String(r.name || "viral")],
-                googleGrowthText: String(r.googleGrowthText || "Lonjakan carian terkini Malaysia"),
-                tiktokScore: tS,
-                tiktokHashtags: Array.isArray(r.tiktokHashtags) ? r.tiktokHashtags.slice(0, 4) : ["#TikTokShopMY","#RacunTikTok"],
-                tiktokMonthlyViews: String(r.tiktokMonthlyViews || "5.4M tontonan"),
-                tiktokContentAngle: String(r.tiktokContentAngle || "Video demo penggunaan pantas 20 saat"),
-                shopeeScore: sS,
-                shopeeMonthlySales: String(r.shopeeMonthlySales || "3,200+ terjual/bln"),
-                shopeeAvgRating: Number(r.shopeeAvgRating) || 4.8,
-                shopeeActiveSellers: Number(r.shopeeActiveSellers) || 90,
-                webScore: Math.min(100, Math.max(35, Number(r.webScore) || 80)),
-                webBuzzSummary: String(r.webBuzzSummary || "Perbincangan aktif di media sosial & carian web Malaysia.")
-              },
-              trendHistory: buildHistory(Math.round(gS*0.4), gS, Math.round(tS*0.35), tS, Math.round(sS*0.45), sS, 1.35),
-              whyViral: String(r.whyViral || "Lonjakan permintaan organik di TikTok Shop & Shopee Malaysia."),
-              marketingAngle: String(r.marketingAngle || "Fokus pada video demo penyelesaian masalah & bundle bernilai tinggi."),
-              supplierTip: String(r.supplierTip || "Bandingkan pembekal borong tempatan / 1688 dan uji stok kecil dahulu."),
-              riskWarning: String(r.riskWarning || "Pantau perang harga pesaing & kualiti pembungkusan kurier."),
-              tags: Array.isArray(r.tags) ? r.tags : ["Live AI","Viral MY"]
-            };
-          });
+          state.liveAiProducts = normalizeLiveProducts(arr);
           state.geminiUsed = state.liveAiProducts.length > 0;
           showNotice("");
         })
@@ -2905,6 +2975,7 @@
 
       var openApiModal = function () {
         document.getElementById("apiLiveGoogle").checked = state.api.enableLiveGoogleTrends;
+        document.getElementById("apiProxyUrl").value = state.api.proxyUrl;
         document.getElementById("apiGeminiKey").value = state.api.geminiApiKey;
         document.getElementById("apiModal").classList.add("open");
       };
@@ -2913,6 +2984,7 @@
 
       document.getElementById("btnSaveApi").addEventListener("click", function () {
         state.api.enableLiveGoogleTrends = document.getElementById("apiLiveGoogle").checked;
+        state.api.proxyUrl = document.getElementById("apiProxyUrl").value.trim();
         state.api.geminiApiKey = document.getElementById("apiGeminiKey").value.trim();
         try {
           localStorage.setItem("niagix_etrends_standalone_api", JSON.stringify(state.api));
