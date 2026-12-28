@@ -1495,6 +1495,9 @@
           <p>Disusun mengikut kesesuaian kriteria perniagaan, skor lonjakan platform &amp; potensi keuntungan</p>
         </div>
         <div class="toolbar-right">
+          <button type="button" id="btnForceLive" class="btn-dark" title="Tarik data produk viral baharu terus dari AI &amp; Web (abaikan cache)">
+            ↻ Segarkan Live
+          </button>
           <select id="sortSelect" class="select" style="width:auto;padding:8px 14px;font-size:12px;border-radius:999px;">
             <option value="matchScore">Susun: Padanan Terbaik</option>
             <option value="trendScore">Susun: Skor Viral Tertinggi</option>
@@ -2010,6 +2013,8 @@
         liveGoogleConnected: false,
         liveAiProducts: [],
         geminiUsed: false,
+        lastUpdatedAt: null,
+        fromCache: false,
         analyzed: [],
         sortBy: "matchScore",
         viewMode: "grid",
@@ -2133,24 +2138,25 @@
         var c = state.criteria;
         var kw = c.keyword.trim().toLowerCase();
 
-        // Jika Live AI berjaya mengembalikan produk khusus untuk carian kata kunci, utamakan produk Live AI sahaja!
-        if (state.liveAiProducts.length > 0 && kw) {
+        // Apabila Live AI aktif & berjaya, paparkan produk Live AI terkini secara eksklusif (supaya tidak asyik data demo sama!)
+        if (state.liveAiProducts.length > 0) {
           state.analyzed = sortProducts(state.liveAiProducts.map(function (p) { return analyzeProduct(p, c); }), state.sortBy);
-          state.focusedId = state.analyzed[0] ? state.analyzed[0].id : null;
+          if (!state.focusedId || !state.analyzed.some(function (p) { return p.id === state.focusedId; })) {
+            state.focusedId = state.analyzed[0] ? state.analyzed[0].id : null;
+          }
           return;
         }
 
-        var pool = state.liveAiProducts.concat(CURATED_PRODUCTS);
+        var pool = CURATED_PRODUCTS.slice();
 
         if (c.category !== "semua") {
-          var catM = pool.filter(function (p) { return p.category === c.category || p.sourceType === "live-ai"; });
+          var catM = pool.filter(function (p) { return p.category === c.category; });
           if (catM.length) pool = catM;
         }
 
         if (kw) {
           var terms = kw.split(/\s+/).filter(Boolean);
           var kwM = pool.filter(function (p) {
-            if (p.sourceType === "live-ai") return true;
             var hay = [p.name, p.categoryLabel]
               .concat(p.tags, p.signals.googleKeywords)
               .join(" ").toLowerCase();
@@ -2287,16 +2293,63 @@
         });
       }
 
-      // Live Gemini AI Search Grounding (via Cloudflare Worker Proxy OR direct key)
-      function runGeminiLive() {
+      // Cache tempatan pelayar (6 jam) untuk paparan segera semasa Auto-Analyze
+      var LOCAL_CACHE_KEY = "niagix_etrends_live_cache_v2";
+      var LOCAL_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+      function getCriteriaSig(c) {
+        return [
+          String(c.keyword || "").trim().toLowerCase(),
+          c.category, c.budget, c.businessModel, c.minMarginPct, c.competitionPref, c.audience
+        ].join("|");
+      }
+
+      function readLocalLiveCache(sig) {
+        try {
+          var raw = localStorage.getItem(LOCAL_CACHE_KEY);
+          if (!raw) return null;
+          var obj = JSON.parse(raw);
+          if (!obj || obj.sig !== sig) return null;
+          if (Date.now() - obj.savedAt > LOCAL_CACHE_TTL_MS) return null;
+          if (!Array.isArray(obj.products) || !obj.products.length) return null;
+          return obj;
+        } catch (e) { return null; }
+      }
+
+      function writeLocalLiveCache(sig, products, updatedAt) {
+        try {
+          localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+            sig: sig,
+            products: products,
+            updatedAt: updatedAt || new Date().toISOString(),
+            savedAt: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      // Live Gemini AI Search Grounding (via Cloudflare Worker Proxy 8-jam cache OR direct key)
+      function runGeminiLive(forceRefresh) {
         var proxyBase = getCleanProxyBase();
         var key = (state.api.geminiApiKey || "").trim();
+        var sig = getCriteriaSig(state.criteria);
 
         if (proxyBase) {
+          if (!forceRefresh) {
+            var localHit = readLocalLiveCache(sig);
+            if (localHit) {
+              state.liveAiProducts = localHit.products;
+              state.geminiUsed = true;
+              state.fromCache = true;
+              state.lastUpdatedAt = localHit.updatedAt;
+              showNotice("");
+              return Promise.resolve();
+            }
+          }
+
           return fetch(proxyBase + "/analyze", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ criteria: state.criteria })
+            body: JSON.stringify({ criteria: state.criteria, forceRefresh: Boolean(forceRefresh) })
           })
           .then(function (res) {
             return res.json().then(function (d) {
@@ -2308,13 +2361,18 @@
             if (!Array.isArray(data.products) || !data.products.length) {
               throw new Error("Tiada produk dipulangkan oleh proxy.");
             }
-            state.liveAiProducts = normalizeLiveProducts(data.products);
-            state.geminiUsed = state.liveAiProducts.length > 0;
+            var normalized = normalizeLiveProducts(data.products);
+            state.liveAiProducts = normalized;
+            state.geminiUsed = true;
+            state.fromCache = Boolean(data.cached);
+            state.lastUpdatedAt = data.updatedAt || new Date().toISOString();
+            writeLocalLiveCache(sig, normalized, state.lastUpdatedAt);
             showNotice("");
           })
           .catch(function (err) {
             state.liveAiProducts = [];
             state.geminiUsed = false;
+            state.fromCache = false;
             showNotice("Proxy API tidak dapat disambung (" + err.message + "). Memaparkan analisis dataset pasaran Malaysia tempatan.");
           });
         }
@@ -2401,7 +2459,14 @@
         pill.className = "status-pill";
         if (state.geminiUsed) {
           pill.classList.add("live-ai");
-          txt.textContent = "Mod Live AI + Web Aktif";
+          var timeTag = "";
+          if (state.lastUpdatedAt) {
+            try {
+              var dt = new Date(state.lastUpdatedAt);
+              timeTag = " • " + dt.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" });
+            } catch (e) {}
+          }
+          txt.textContent = (state.fromCache ? "Live AI Aktif (Cache 8J)" : "Mod Live AI + Web Aktif") + timeTag;
         } else if (state.liveGoogleConnected) {
           pill.classList.add("live-trends");
           txt.textContent = "Mod Hibrid: Google Trends MY Live";
@@ -2926,14 +2991,17 @@
         renderResults();
       }
 
-      function triggerAnalyze() {
+      function triggerAnalyze(forceRefresh) {
         readFormToState();
         var btn = document.getElementById("btnAnalyze");
+        var refreshBtn = document.getElementById("btnForceLive");
         btn.disabled = true;
-        btn.textContent = "⏳ Menganalisis Pasaran...";
-        Promise.all([fetchLiveGoogleTrends(), runGeminiLive()]).finally(function () {
+        btn.textContent = "⏳ Mengimbas Pasaran Live...";
+        if (refreshBtn) refreshBtn.disabled = true;
+        Promise.all([fetchLiveGoogleTrends(), runGeminiLive(Boolean(forceRefresh))]).finally(function () {
           btn.disabled = false;
           btn.textContent = "✨ Analisis Produk Viral";
+          if (refreshBtn) refreshBtn.disabled = false;
           renderAll();
         });
       }
@@ -3002,10 +3070,14 @@
         });
       });
 
+      document.getElementById("btnForceLive").addEventListener("click", function () {
+        triggerAnalyze(true);
+      });
+
       document.getElementById("btnReset").addEventListener("click", function () {
         state.criteria = { keyword: "", category: "semua", budget: "permulaan", businessModel: "borong", minMarginPct: 35, competitionPref: "semua", platforms: ["google","tiktok","shopee","web"], audience: "semua" };
         syncFormFromState();
-        renderAll();
+        triggerAnalyze(false);
       });
 
       document.getElementById("chartProductSelect").addEventListener("change", function (e) {
@@ -3065,11 +3137,15 @@
         });
       });
 
-      // Boot
+      // Boot — Auto-Analyze Live sebaik sahaja website dibuka (guna cache 6-8 jam supaya laju & jimat kuota)
       syncFormFromState();
       renderTicker();
       renderAll();
-      fetchLiveGoogleTrends();
+      if (getCleanProxyBase() || (state.api.geminiApiKey || "").trim()) {
+        triggerAnalyze(false);
+      } else {
+        fetchLiveGoogleTrends();
+      }
     })();
   </script>
 </body>
