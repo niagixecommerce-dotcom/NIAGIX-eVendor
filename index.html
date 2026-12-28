@@ -2147,9 +2147,14 @@
         var c = state.criteria;
         var kw = c.keyword.trim().toLowerCase();
 
-        // Apabila Live AI aktif & berjaya, paparkan produk Live AI terkini secara eksklusif (supaya tidak asyik data demo sama!)
+        // Apabila Live AI aktif & berjaya, paparkan produk Live AI terkini secara eksklusif (12 ikut niche / 24 keseluruhan)
         if (state.liveAiProducts.length > 0) {
-          state.analyzed = sortProducts(state.liveAiProducts.map(function (p) { return analyzeProduct(p, c); }), state.sortBy);
+          var livePool = state.liveAiProducts;
+          if (c.category !== "semua") {
+            var catMatched = livePool.filter(function (p) { return p.category === c.category; });
+            if (catMatched.length > 0) livePool = catMatched;
+          }
+          state.analyzed = sortProducts(livePool.map(function (p) { return analyzeProduct(p, c); }), state.sortBy);
           if (!state.focusedId || !state.analyzed.some(function (p) { return p.id === state.focusedId; })) {
             state.focusedId = state.analyzed[0] ? state.analyzed[0].id : null;
           }
@@ -2254,7 +2259,7 @@
 
       function normalizeLiveProducts(arr) {
         var catMap = { kecantikan: "Kecantikan & Skincare", makanan: "Makanan & Minuman", fesyen: "Fesyen & Muslimah", gajet: "Gajet & Aksesori", rumah: "Rumah & Dapur", kesihatan: "Kesihatan & Wellness", bayi: "Ibu & Bayi", haiwan: "Haiwan Peliharaan", automotif: "Automotif & Kereta" };
-        return arr.slice(0, 15).map(function (r, idx) {
+        return arr.slice(0, 36).map(function (r, idx) {
           var cat = catMap[r.category] ? r.category : "gajet";
           var sell = Math.max(5, Number(r.sellingPriceRM) || 49);
           var cost = Math.min(sell * 0.85, Math.max(2, Number(r.costPriceRM) || Math.round(sell * 0.42)));
@@ -2303,7 +2308,7 @@
       }
 
       // Cache tempatan pelayar (6 jam) untuk paparan segera semasa Auto-Analyze
-      var LOCAL_CACHE_KEY = "niagix_etrends_live_cache_v21";
+      var LOCAL_CACHE_KEY = "niagix_etrends_live_cache_v24";
       var LOCAL_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
       function getCriteriaSig(c) {
@@ -2359,12 +2364,14 @@
             ? state.liveAiProducts.map(function (p) { return p.name; })
             : [];
 
+          var wantCount = (!appendMore && state.criteria.category === "semua" && !state.criteria.keyword.trim()) ? 24 : 12;
+
           return fetch(proxyBase + "/analyze", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               criteria: state.criteria,
-              count: 12,
+              count: wantCount,
               forceRefresh: Boolean(forceRefresh || appendMore),
               excludeNames: excludeNames
             })
@@ -3058,6 +3065,10 @@
       document.getElementById("criteriaForm").addEventListener("submit", function (e) {
         e.preventDefault();
         triggerAnalyze();
+      });
+
+      document.getElementById("fCategory").addEventListener("change", function () {
+        triggerAnalyze(false);
       });
 
       document.getElementById("fMargin").addEventListener("input", function (e) {
