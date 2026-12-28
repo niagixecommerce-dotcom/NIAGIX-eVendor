@@ -1194,6 +1194,83 @@
       font-size: 11px;
       font-weight: 700;
       border: 1px solid #dccdb6;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: 0.15s;
+    }
+    a.kw-tag:hover {
+      background: var(--gold);
+      color: #211914;
+      border-color: var(--gold-deep);
+    }
+    .source-banner {
+      background: linear-gradient(165deg, #2e2622 0%, #221c18 100%);
+      color: var(--text-light);
+      border: 1px solid rgba(245, 183, 59, 0.35);
+      border-radius: 16px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .source-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .source-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .source-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      background: rgba(244, 238, 227, 0.09);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 183, 59, 0.36);
+      transition: 0.15s;
+    }
+    .source-link-btn:hover {
+      background: var(--gold);
+      color: #211914;
+      border-color: var(--gold);
+    }
+    .sig-link-row {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #dfd3c0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sig-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #27201c;
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .sig-link:hover {
+      background: var(--gold);
+      color: #211914;
     }
 
     .playbook-card {
@@ -2487,6 +2564,7 @@
         liveGoogleConnected: false,
         liveAiProducts: [],
         geminiUsed: false,
+        modelUsed: "",
         lastUpdatedAt: null,
         fromCache: false,
         analyzed: [],
@@ -2861,6 +2939,7 @@
               state.liveAiProducts = normalized;
             }
             state.geminiUsed = true;
+            state.modelUsed = data.modelUsed || "Live AI";
             state.fromCache = Boolean(data.cached);
             state.lastUpdatedAt = data.updatedAt || new Date().toISOString();
             writeLocalLiveCache(sig, state.liveAiProducts, state.lastUpdatedAt);
@@ -3349,8 +3428,30 @@
         renderResults();
       }
 
-      // Product Detail Modal + Interactive Profit Calculator
+      // Product Detail Modal + Interactive Profit Calculator + Live Platform Source Links
       function openDetailModal(p) {
+        var cleanName = String(p.name || "").replace(/\([^)]*\)/g, "").trim() || p.name;
+        var primaryKw = (p.signals.googleKeywords && p.signals.googleKeywords[0]) ? p.signals.googleKeywords[0] : cleanName;
+
+        var urlGoogleTrends = "https://trends.google.com/trends/explore?geo=MY&date=today%201-m&q=" + encodeURIComponent(primaryKw);
+        var urlTikTokSearch = "https://www.tiktok.com/search?q=" + encodeURIComponent(cleanName + " malaysia");
+        var urlShopeeSearch = "https://shopee.com.my/search?keyword=" + encodeURIComponent(cleanName);
+        var urlShopeeTop = "https://shopee.com.my/search?keyword=" + encodeURIComponent(cleanName) + "&sortBy=sales";
+        var urlWebBuzz = "https://www.google.com/search?q=" + encodeURIComponent(cleanName + " viral malaysia review") + "&gl=my";
+        var urlSupplier = "https://www.google.com/search?q=" + encodeURIComponent("pembekal borong " + cleanName + " malaysia") + "&gl=my";
+
+        var platList = [
+          { name: "Google Trends MY", score: p.signals.googleScore },
+          { name: "TikTok Shop MY", score: p.signals.tiktokScore },
+          { name: "Shopee MY", score: p.signals.shopeeScore },
+          { name: "Web / Viral", score: p.signals.webScore }
+        ].sort(function (a, b) { return b.score - a.score; });
+        var topSource = platList[0];
+
+        var engineBadge = p.sourceType === "live-ai"
+          ? "✨ Live AI (" + esc(state.modelUsed || "Cloudflare Proxy") + ") + Google Trends MY"
+          : "📊 Dataset Kajian Pasaran Malaysia + Google Trends MY";
+
         document.getElementById("dBadges").innerHTML =
           '<span class="badge-etrends">' + esc(p.categoryLabel) + '</span>' +
           '<span class="badge-my">' + esc(p.status) + ' • +' + p.growth30dPct + '% (30H)</span>' +
@@ -3359,6 +3460,19 @@
         document.getElementById("dSub").textContent = p.subtitle;
 
         document.getElementById("detailBody").innerHTML =
+          '<div class="source-banner">' +
+            '<div class="source-meta-row">' +
+              '<span><strong style="color:#fbc855;">Sumber Data:</strong> ' + engineBadge + '</span>' +
+              '<span style="color:#b7f0c7;font-weight:700;">Isyarat Paling Kuat: ' + esc(topSource.name) + ' (' + topSource.score + '/100)</span>' +
+            '</div>' +
+            '<div class="source-links-row">' +
+              '<a class="source-link-btn" href="' + urlGoogleTrends + '" target="_blank" rel="noopener noreferrer">📈 Semak Google Trends MY ↗</a>' +
+              '<a class="source-link-btn" href="' + urlTikTokSearch + '" target="_blank" rel="noopener noreferrer">🎬 Lihat Video TikTok ↗</a>' +
+              '<a class="source-link-btn" href="' + urlShopeeSearch + '" target="_blank" rel="noopener noreferrer">🛍 Semak di Shopee MY ↗</a>' +
+              '<a class="source-link-btn" href="' + urlWebBuzz + '" target="_blank" rel="noopener noreferrer">🌐 Carian Web / Viral ↗</a>' +
+            '</div>' +
+          '</div>' +
+
           '<div class="detail-top-grid">' +
             '<div class="card" style="padding:15px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;font-weight:800;">' +
@@ -3392,20 +3506,37 @@
             '<div class="sig-card">' +
               '<h5 style="color:#8f5d0a;"><span>📈 Google Trends MY</span><span class="mono">' + p.signals.googleScore + '/100</span></h5>' +
               '<p>' + esc(p.signals.googleGrowthText) + '</p>' +
-              '<div class="kw-list">' + p.signals.googleKeywords.map(function (k) { return '<span class="kw-tag">' + esc(k) + '</span>'; }).join("") + '</div>' +
+              '<div class="kw-list">' + p.signals.googleKeywords.map(function (k) {
+                var kwUrl = "https://trends.google.com/trends/explore?geo=MY&date=today%201-m&q=" + encodeURIComponent(k);
+                return '<a class="kw-tag" href="' + kwUrl + '" target="_blank" rel="noopener noreferrer">' + esc(k) + ' ↗</a>';
+              }).join("") + '</div>' +
+              '<div class="sig-link-row"><a class="sig-link" href="' + urlGoogleTrends + '" target="_blank" rel="noopener noreferrer">Buka Graf Google Trends MY ↗</a></div>' +
             '</div>' +
             '<div class="sig-card">' +
               '<h5 style="color:#a84118;"><span>🎬 TikTok / TikTok Shop MY</span><span class="mono">' + p.signals.tiktokScore + '/100</span></h5>' +
               '<p><strong>' + esc(p.signals.tiktokMonthlyViews) + '</strong> • ' + esc(p.signals.tiktokContentAngle) + '</p>' +
-              '<div class="kw-list">' + p.signals.tiktokHashtags.map(function (k) { return '<span class="kw-tag">' + esc(k) + '</span>'; }).join("") + '</div>' +
+              '<div class="kw-list">' + p.signals.tiktokHashtags.map(function (k) {
+                var cleanTag = String(k).replace(/^#/, "").replace(/[^a-zA-Z0-9_]/g, "");
+                var tagUrl = cleanTag ? ("https://www.tiktok.com/tag/" + encodeURIComponent(cleanTag)) : urlTikTokSearch;
+                return '<a class="kw-tag" href="' + tagUrl + '" target="_blank" rel="noopener noreferrer">' + esc(k) + ' ↗</a>';
+              }).join("") + '</div>' +
+              '<div class="sig-link-row"><a class="sig-link" href="' + urlTikTokSearch + '" target="_blank" rel="noopener noreferrer">Lihat Contoh Video &amp; Produk TikTok ↗</a></div>' +
             '</div>' +
             '<div class="sig-card">' +
               '<h5 style="color:#6d4710;"><span>🛍 Shopee Malaysia</span><span class="mono">' + p.signals.shopeeScore + '/100</span></h5>' +
               '<p>Jualan: <strong>' + esc(p.signals.shopeeMonthlySales) + '</strong> • Rating: <strong>★ ' + p.signals.shopeeAvgRating + '</strong> • Penjual aktif: <strong>~' + p.signals.shopeeActiveSellers + '</strong></p>' +
+              '<div class="sig-link-row">' +
+                '<a class="sig-link" href="' + urlShopeeSearch + '" target="_blank" rel="noopener noreferrer">Semak Penjual Shopee MY ↗</a>' +
+                '<a class="sig-link" href="' + urlShopeeTop + '" target="_blank" rel="noopener noreferrer">Susun Paling Laris ↗</a>' +
+              '</div>' +
             '</div>' +
             '<div class="sig-card">' +
-              '<h5 style="color:#231c18;"><span>🌐 Sentimen Internet &amp; Media</span><span class="mono">' + p.signals.webScore + '/100</span></h5>' +
+              '<h5 style="color:#231c18;"><span>🌐 Sentimen Internet &amp; Web</span><span class="mono">' + p.signals.webScore + '/100</span></h5>' +
               '<p>' + esc(p.signals.webBuzzSummary) + '</p>' +
+              '<div class="sig-link-row">' +
+                '<a class="sig-link" href="' + urlWebBuzz + '" target="_blank" rel="noopener noreferrer">Ulasan &amp; Berita Viral ↗</a>' +
+                '<a class="sig-link" href="' + urlSupplier + '" target="_blank" rel="noopener noreferrer">Cari Pembekal Borong MY ↗</a>' +
+              '</div>' +
             '</div>' +
           '</div>' +
 
