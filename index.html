@@ -1513,6 +1513,15 @@
       </div>
 
       <div id="resultsContainer" style="margin-top:14px;"></div>
+
+      <div id="loadMoreWrap" style="margin-top:18px;text-align:center;display:none;">
+        <button type="button" id="btnLoadMore" class="btn-primary" style="padding:12px 26px;">
+          ➕ Muat 12 Lagi Produk Viral Baharu
+        </button>
+        <p style="margin:6px 0 0;font-size:11.5px;color:#b0a296;">
+          Tarik lebih banyak pilihan produk berbeza terus dari AI &amp; pasaran Malaysia tanpa mengulang senarai di atas
+        </p>
+      </div>
     </section>
 
     <footer>
@@ -2245,7 +2254,7 @@
 
       function normalizeLiveProducts(arr) {
         var catMap = { kecantikan: "Kecantikan & Skincare", makanan: "Makanan & Minuman", fesyen: "Fesyen & Muslimah", gajet: "Gajet & Aksesori", rumah: "Rumah & Dapur", kesihatan: "Kesihatan & Wellness", bayi: "Ibu & Bayi", haiwan: "Haiwan Peliharaan", automotif: "Automotif & Kereta" };
-        return arr.slice(0, 6).map(function (r, idx) {
+        return arr.slice(0, 15).map(function (r, idx) {
           var cat = catMap[r.category] ? r.category : "gajet";
           var sell = Math.max(5, Number(r.sellingPriceRM) || 49);
           var cost = Math.min(sell * 0.85, Math.max(2, Number(r.costPriceRM) || Math.round(sell * 0.42)));
@@ -2294,7 +2303,7 @@
       }
 
       // Cache tempatan pelayar (6 jam) untuk paparan segera semasa Auto-Analyze
-      var LOCAL_CACHE_KEY = "niagix_etrends_live_cache_v2";
+      var LOCAL_CACHE_KEY = "niagix_etrends_live_cache_v21";
       var LOCAL_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
       function getCriteriaSig(c) {
@@ -2328,13 +2337,13 @@
       }
 
       // Live Gemini AI Search Grounding (via Cloudflare Worker Proxy 8-jam cache OR direct key)
-      function runGeminiLive(forceRefresh) {
+      function runGeminiLive(forceRefresh, appendMore) {
         var proxyBase = getCleanProxyBase();
         var key = (state.api.geminiApiKey || "").trim();
         var sig = getCriteriaSig(state.criteria);
 
         if (proxyBase) {
-          if (!forceRefresh) {
+          if (!forceRefresh && !appendMore) {
             var localHit = readLocalLiveCache(sig);
             if (localHit) {
               state.liveAiProducts = localHit.products;
@@ -2346,10 +2355,19 @@
             }
           }
 
+          var excludeNames = appendMore
+            ? state.liveAiProducts.map(function (p) { return p.name; })
+            : [];
+
           return fetch(proxyBase + "/analyze", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ criteria: state.criteria, forceRefresh: Boolean(forceRefresh) })
+            body: JSON.stringify({
+              criteria: state.criteria,
+              count: 12,
+              forceRefresh: Boolean(forceRefresh || appendMore),
+              excludeNames: excludeNames
+            })
           })
           .then(function (res) {
             return res.json().then(function (d) {
@@ -2362,17 +2380,26 @@
               throw new Error("Tiada produk dipulangkan oleh proxy.");
             }
             var normalized = normalizeLiveProducts(data.products);
-            state.liveAiProducts = normalized;
+            if (appendMore) {
+              var existingNames = {};
+              state.liveAiProducts.forEach(function (p) { existingNames[p.name.toLowerCase()] = true; });
+              var freshOnly = normalized.filter(function (p) { return !existingNames[p.name.toLowerCase()]; });
+              state.liveAiProducts = state.liveAiProducts.concat(freshOnly);
+            } else {
+              state.liveAiProducts = normalized;
+            }
             state.geminiUsed = true;
             state.fromCache = Boolean(data.cached);
             state.lastUpdatedAt = data.updatedAt || new Date().toISOString();
-            writeLocalLiveCache(sig, normalized, state.lastUpdatedAt);
+            writeLocalLiveCache(sig, state.liveAiProducts, state.lastUpdatedAt);
             showNotice("");
           })
           .catch(function (err) {
-            state.liveAiProducts = [];
-            state.geminiUsed = false;
-            state.fromCache = false;
+            if (!appendMore) {
+              state.liveAiProducts = [];
+              state.geminiUsed = false;
+              state.fromCache = false;
+            }
             showNotice("Proxy API tidak dapat disambung (" + err.message + "). Memaparkan analisis dataset pasaran Malaysia tempatan.");
           });
         }
@@ -2820,6 +2847,11 @@
             toggleCompare(el.getAttribute("data-cmp"));
           });
         });
+
+        var lmWrap = document.getElementById("loadMoreWrap");
+        if (lmWrap) {
+          lmWrap.style.display = (getCleanProxyBase() && state.geminiUsed) ? "block" : "none";
+        }
       }
 
       function toggleCompare(id) {
@@ -3072,6 +3104,18 @@
 
       document.getElementById("btnForceLive").addEventListener("click", function () {
         triggerAnalyze(true);
+      });
+
+      document.getElementById("btnLoadMore").addEventListener("click", function () {
+        readFormToState();
+        var lmBtn = document.getElementById("btnLoadMore");
+        lmBtn.disabled = true;
+        lmBtn.textContent = "⏳ Sedang menarik 12 produk tambahan...";
+        runGeminiLive(true, true).finally(function () {
+          lmBtn.disabled = false;
+          lmBtn.textContent = "➕ Muat 12 Lagi Produk Viral Baharu";
+          renderAll();
+        });
       });
 
       document.getElementById("btnReset").addEventListener("click", function () {
